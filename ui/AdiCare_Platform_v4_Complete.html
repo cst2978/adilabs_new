@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdiCare — Clinical Intelligence Platform v4</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#04070C;--s1:#0A0F19;--s2:#0E1525;--s3:#131C2E;--bd:#1A2440;--bh:#253356;--t1:#E4EAF2;--t2:#8FA2C0;--t3:#4E6488;--t4:#2E3E5A;--g:#00E0B0;--gb:#00E0B010;--gd:#00E0B040;--bl:#4A9EF5;--blb:#4A9EF510;--p:#B67EFF;--pb:#B67EFF10;--o:#FF9F43;--ob:#FF9F4310;--r:#FF5C6C;--rb:#FF5C6C10;--pk:#E861A4;--cy:#00D4E8;--cyb:#00D4E810;--f:'Plus Jakarta Sans',sans-serif;--m:'JetBrains Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:var(--f);background:var(--bg);color:var(--t1);display:flex;min-height:100vh;overflow:hidden}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:4px}
+button{font-family:var(--f);cursor:pointer}
+
+/* SIDEBAR */
+.sb{width:58px;background:var(--s1);border-right:1px solid var(--bd);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:1px;flex-shrink:0;z-index:10}
+.sb-logo{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,#00E0B0,#4A9EF5);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;margin-bottom:10px}
+.sb-b{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;border:none;background:transparent;color:var(--t3);position:relative;transition:all .1s}
+.sb-b:hover{background:var(--s2);color:var(--t2)}.sb-b.on{background:var(--gb);color:var(--g)}
+.sb-b .tp{display:none;position:absolute;left:46px;background:var(--s3);color:var(--t1);padding:2px 7px;border-radius:4px;font-size:8px;font-weight:500;white-space:nowrap;z-index:20;border:1px solid var(--bd)}
+.sb-b:hover .tp{display:block}
+.sb-dot{position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--r)}
+.sb-end{margin-top:auto}.sb-av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--pk));display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.top{height:44px;background:var(--s1);border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 14px;gap:8px;flex-shrink:0}
+.top-t{font-size:11px;font-weight:700}.top-tag{font-size:7px;color:var(--g);font-weight:500;letter-spacing:1.5px;margin-left:2px}
+.top-search{background:var(--s2);border:1px solid var(--bd);border-radius:6px;padding:5px 8px;color:var(--t2);font-size:10px;width:180px;font-family:var(--f);outline:none;margin-left:auto}
+.top-pt{display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:6px;border:1px solid var(--bd);background:var(--s2);cursor:pointer;font-size:10px}
+.top-pid{font-weight:700;font-family:var(--m);color:var(--g)}
+.ct{flex:1;overflow-y:auto;padding:14px 16px}
+.scr{display:none}.scr.on{display:block}
+
+/* SHARED */
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px}
+.st{font-size:14px;font-weight:700}.ss{font-size:9px;color:var(--t3)}
+.badge{font-size:7px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:2px 5px;border-radius:3px;font-family:var(--m)}
+.pills{display:flex;gap:2px;background:var(--s1);padding:2px;border-radius:6px;border:1px solid var(--bd)}
+.pill{padding:4px 8px;border-radius:4px;border:none;background:transparent;color:var(--t3);font-size:9px;font-weight:600;font-family:var(--f)}
+.pill.on{background:var(--s3);color:var(--g)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+@media(max-width:1000px){.g3,.g4,.g5{grid-template-columns:1fr 1fr}}
+.cd{background:var(--s2);border-radius:8px;border:1px solid var(--bd);padding:10px 12px;transition:border-color .1s}
+.cd:hover{border-color:var(--bh)}
+.cd-t{font-size:9px;font-weight:600;margin-bottom:1px}.cd-s{font-size:8px;color:var(--t3)}
+.cd-v{font-size:20px;font-weight:700;font-family:var(--m);line-height:1;margin:4px 0 2px}
+.cd-tr{font-size:8px}
+.up{color:var(--g)}.dn{color:var(--r)}.fl{color:var(--t3)}
+.back{background:none;border:none;color:var(--t3);font-size:9px;font-family:var(--f);cursor:pointer;margin-bottom:8px;padding:0;display:flex;align-items:center;gap:3px}
+.back:hover{color:var(--g)}
+.cw{background:var(--s2);border-radius:8px;border:1px solid var(--bd);padding:10px 12px;margin-bottom:6px}
+.cw-t{font-size:10px;font-weight:600;margin-bottom:5px}
+
+/* Organ Grid */
+.og{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:5px;margin-bottom:10px}
+.oc{background:var(--s2);border-radius:8px;border:1px solid var(--bd);padding:8px;text-align:center;cursor:pointer;transition:all .12s}
+.oc:hover{transform:translateY(-1px);border-color:var(--bh)}
+.or{width:44px;height:44px;border-radius:50%;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;font-size:18px;position:relative}
+.or svg{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px)}
+.or circle{fill:none;stroke-width:3;stroke-linecap:round;transform-origin:center;transform:rotate(-90deg)}
+.on-nm{font-size:8px;font-weight:600}.on-sc{font-size:7px;font-weight:500;font-family:var(--m)}
+
+/* Organ Header + Dim Tabs */
+.oh{background:var(--s2);border-radius:9px;border:1px solid var(--bd);padding:12px 14px;margin-bottom:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.oh-i{font-size:28px;width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.oh-n{font-size:15px;font-weight:700}.oh-s{font-size:9px;color:var(--t2);margin-top:1px}
+.dt{display:flex;gap:2px;margin-bottom:8px;background:var(--s1);padding:2px;border-radius:6px;overflow-x:auto}
+.dtb{padding:5px 8px;border-radius:4px;border:none;background:transparent;color:var(--t3);font-size:8px;font-weight:600;font-family:var(--f);white-space:nowrap;flex-shrink:0}
+.dtb.on{color:var(--t1);background:var(--s3)}
+.dp{display:none}.dp.on{display:block}
+.wi{padding:7px 10px;border-radius:6px;background:var(--s1);border:1px solid var(--bd);margin-bottom:4px}
+.wi-h{display:flex;align-items:center;gap:4px;margin-bottom:2px}.wi-ic{font-size:12px}.wi-nm{font-size:10px;font-weight:600}
+.wi-w{font-size:9px;color:var(--t2);line-height:1.5}
+.wi-th{font-size:7px;font-family:var(--m);font-weight:600;margin-top:3px;padding:2px 6px;border-radius:3px;display:inline-block}
+
+/* Alerts */
+.al-s{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.al-i{flex:1;min-width:180px;padding:7px 10px;border-radius:6px;font-size:9px;line-height:1.4}
+
+/* Heatmap */
+.hm{overflow-x:auto}.hm table{border-collapse:collapse;width:100%;font-size:8px;font-family:var(--m)}
+.hm th{padding:3px 4px;text-align:left;color:var(--t3);font-weight:500;white-space:nowrap;border-bottom:1px solid var(--bd);font-size:7px}
+.hm td{padding:2px 3px;border-bottom:1px solid var(--bd);text-align:center;white-space:nowrap}
+.hc{display:inline-block;padding:1px 4px;border-radius:2px;font-weight:600;min-width:30px;font-size:7px}
+.hn{background:#00E0B010;color:#00E0B0}.he{background:#FF9F4318;color:#FF9F43}.hh{background:#FF5C6C20;color:#FF5C6C}.hx{background:#FF5C6C38;color:#FF5C6C;font-weight:700}
+
+/* Registry */
+.rr{display:flex;gap:6px;padding:8px 10px;border-radius:7px;background:var(--s2);border:1px solid var(--bd);margin-bottom:4px;align-items:center;cursor:pointer;transition:all .1s}
+.rr:hover{border-color:var(--bh)}
+.rr-id{font-size:11px;font-weight:700;font-family:var(--m);width:34px;height:34px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rr-info{flex:1}.rr-nm{font-size:10px;font-weight:600}.rr-gen{font-size:8px;color:var(--t3)}
+.rr-orgs{display:flex;gap:2px;flex-wrap:wrap}
+.rr-org{font-size:7px;padding:1px 4px;border-radius:2px;font-family:var(--m)}
+
+/* Safety module */
+.sf{background:var(--s2);border-radius:8px;border:1px solid var(--bd);padding:10px 12px;margin-bottom:6px}
+.sf-h{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.sf-nm{font-size:11px;font-weight:700;flex:1}
+.sf-st{font-size:7px;padding:2px 6px;border-radius:3px;font-family:var(--m);font-weight:700}
+.sf-ck{display:flex;align-items:center;gap:5px;padding:4px 7px;border-radius:4px;font-size:9px;margin-bottom:2px}
+.sf-ck-nm{flex:1}.sf-ck-v{font-family:var(--m);font-size:9px;font-weight:600}
+.sf-ck-st{font-size:7px;font-family:var(--m);font-weight:600;min-width:44px;text-align:right}
+
+/* Lab detail */
+.ld{background:var(--s2);border-radius:9px;border:1px solid var(--bd);padding:12px 14px;margin-bottom:8px}
+.ld-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:4px}
+.ld-nm{font-size:13px;font-weight:700}
+.ld-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:6px}
+.ld-kpi{padding:6px 8px;background:var(--s1);border-radius:5px;text-align:center}
+.ld-kpi-l{font-size:7px;color:var(--t3);font-weight:600;letter-spacing:.3px;text-transform:uppercase;margin-bottom:1px}
+.ld-kpi-v{font-size:14px;font-weight:700;font-family:var(--m)}
+.ld-kpi-s{font-size:7px;margin-top:1px}
+.ld-obs{padding:7px 10px;background:var(--s1);border-radius:5px;border-left:3px solid var(--p);margin-top:5px}
+.ld-obs-t{font-size:8px;font-weight:700;color:var(--p);margin-bottom:2px}
+.ld-obs-b{font-size:9px;color:var(--t2);line-height:1.5}
+
+/* Chat */
+.cm{max-width:82%;padding:7px 10px;border-radius:9px;font-size:9px;line-height:1.5;white-space:pre-wrap}
+.cm.u{align-self:flex-end;background:#00E0B012;border:1px solid #00E0B018}
+.cm.a{align-self:flex-start;background:var(--s2);border:1px solid var(--bd);font-family:var(--m)}
+.cl{font-size:7px;color:var(--g);font-weight:700;margin-bottom:2px;letter-spacing:.8px}
+.sugg{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:8px}
+.sugg-b{padding:5px 8px;border-radius:12px;border:1px solid var(--bd);background:var(--s2);color:var(--g);font-size:8px;cursor:pointer;font-family:var(--f)}
+.sugg-b:hover{border-color:var(--g);background:var(--gb)}
+
+/* Video */
+.fb{display:flex;align-items:center;gap:5px;padding:3px 0;border-bottom:1px solid var(--bd)}
+.fb-n{flex:1;font-size:8px;font-weight:500}.fb-b{width:60px;height:3px;background:var(--bd);border-radius:2px;overflow:hidden}
+.fb-f{height:100%;border-radius:2px}.fb-s{font-size:9px;font-weight:700;font-family:var(--m);width:16px;text-align:right}
+
+/* Lab category */
+.lcat{background:var(--s2);border-radius:8px;border:1px solid var(--bd);overflow:hidden;margin-bottom:5px}
+.lcat-h{padding:8px 12px;display:flex;align-items:center;gap:6px;cursor:pointer}
+.lcat-h:hover{background:var(--s1)}
+.lcat-nm{font-size:11px;font-weight:700;flex:1}
+.lcat-ct{font-size:7px;font-family:var(--m);padding:1px 4px;border-radius:2px}
+.lcat-ar{font-size:9px;color:var(--t4);transition:transform .15s}
+.lcat.open .lcat-ar{transform:rotate(180deg)}
+.lcat-b{display:none;padding:0 12px 10px;border-top:1px solid var(--bd)}
+.lcat.open .lcat-b{display:block;padding-top:8px}
+.lr{display:flex;gap:6px;padding:6px 8px;background:var(--s1);border-radius:5px;margin-bottom:3px;align-items:center;flex-wrap:wrap;cursor:pointer}
+.lr:hover{background:var(--s3)}
+.lr-nm{font-size:9px;font-weight:600;min-width:140px}
+.lr-ref{font-size:7px;font-family:var(--m);color:var(--t3);min-width:60px}
+.lr-tags{display:flex;gap:2px;flex-wrap:wrap;flex:1}
+.lr-tag{font-size:6px;padding:1px 4px;border-radius:2px;font-family:var(--m);font-weight:500}
+.lr-st{font-size:7px;font-weight:600;font-family:var(--m);min-width:50px;text-align:right}
+
+/* Patient dropdown */
+#pdd{display:none;position:absolute;top:44px;right:14px;background:var(--s2);border:1px solid var(--bd);border-radius:7px;padding:5px;z-index:50;min-width:220px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sb">
+  <div class="sb-logo">A</div>
+  <button class="sb-b on" onclick="nav('cmd')"><span class="tp">Command Center</span>⊞</button>
+  <button class="sb-b" onclick="nav('reg')"><span class="tp">Patient Registry</span>👥</button>
+  <button class="sb-b" onclick="nav('labs')"><span class="tp">Lab Analytics</span>🧪</button>
+  <button class="sb-b" onclick="nav('safety')"><span class="tp">GTT Safety</span>🛡</button>
+  <button class="sb-b" onclick="nav('video')"><span class="tp">Video AI</span>🎥</button>
+  <button class="sb-b" onclick="nav('docs')"><span class="tp">Documents</span>📄</button>
+  <button class="sb-b" onclick="nav('sched')"><span class="tp">Schedule</span>📅</button>
+  <button class="sb-b" onclick="nav('cross')"><span class="tp">Cross-Organ</span>🔬</button>
+  <button class="sb-b" onclick="nav('chat')"><span class="sb-dot"></span><span class="tp">AI Chat</span>💬</button>
+  <div class="sb-end"><div class="sb-av">DC</div></div>
+</div>
+
+<div class="main">
+<div class="top">
+  <div class="top-t">AdiCare<span class="top-tag">CLINICAL INTELLIGENCE v4</span></div>
+  <input class="top-search" placeholder="Search patients, labs..." />
+  <div class="top-pt" onclick="togglePD()"><span class="top-pid" id="cPid">P-100</span> <span id="cPnm">Patient 100 · 8y</span> ▾</div>
+</div>
+<div id="pdd"></div>
+
+<div class="ct">
+
+<!-- ═══ 1. COMMAND CENTER ═══ -->
+<div class="scr on" id="s-cmd">
+  <div class="sh"><div><div class="st">Command Center</div><div class="ss">Patient 100 — Organ-First Intelligence · Click Any Organ → 6 Dimensions</div></div><div class="pills"><button class="pill on">Current</button><button class="pill">Longitudinal</button><button class="pill">Cohort</button></div></div>
+  <div class="g5" style="margin-bottom:8px">
+    <div class="cd"><div class="cd-t">Progression</div><div class="cd-v" style="color:var(--g)">72</div><div class="cd-tr up">↑ +8 from baseline</div></div>
+    <div class="cd"><div class="cd-t">Therapy Response</div><div class="cd-v" style="color:var(--g)">A-</div><div class="cd-tr up">Strong responder</div></div>
+    <div class="cd"><div class="cd-t">Safety Signals</div><div class="cd-v" style="color:var(--o)">1</div><div class="cd-tr fl">Troponin resolved</div></div>
+    <div class="cd"><div class="cd-t">Protocol</div><div class="cd-v" style="color:var(--o)">78%</div><div class="cd-tr dn">3 overdue</div></div>
+    <div class="cd"><div class="cd-t">Labs Tracked</div><div class="cd-v" style="color:var(--r)">6<span style="font-size:10px;color:var(--t3)">/31</span></div><div class="cd-tr dn">22+ gaps</div></div>
+  </div>
+  <div style="font-size:8px;font-weight:600;color:var(--t3);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Click Any Organ → Full 6-Dimension Deep Dive</div>
+  <div class="og" id="orgGrid"></div>
+  <div class="al-s">
+    <div class="al-i" style="background:var(--ob);border:1px solid #FF9F4320;color:var(--o)"><strong>❤️ Cardiac:</strong> Troponin 79 at SL12 → resolved to 4. Continue surveillance.</div>
+    <div class="al-i" style="background:var(--rb);border:1px solid #FF5C6C18;color:#FCA5A5"><strong>🦴 Bone:</strong> Low density + DEXA overdue + VitD never checked.</div>
+    <div class="al-i" style="background:var(--blb);border:1px solid #4A9EF518;color:var(--bl)"><strong>🛡 GTT:</strong> AAV DNA, T-cell, Anti-AAV Ab — NEVER tested.</div>
+  </div>
+  <div class="g2">
+    <div class="cw"><div class="cw-t">🫀 Liver ALT/AST + Steroid Dose</div><canvas id="cLiver" height="130"></canvas></div>
+    <div class="cw"><div class="cw-t">💪 NSAA Progression</div><canvas id="cMotor" height="130"></canvas></div>
+  </div>
+</div>
+
+<!-- ═══ 2. PATIENT REGISTRY ═══ -->
+<div class="scr" id="s-reg">
+  <div class="sh"><div><div class="st">Patient Registry</div><div class="ss">6 DMD Gene Therapy patients — clinical status + organ scores</div></div></div>
+  <div id="regList"></div>
+  <div class="cw" style="margin-top:8px"><div class="cw-t">Cohort Overview</div>
+    <div class="g3">
+      <div class="cd" style="text-align:center"><div style="font-size:9px;color:var(--t3)">Total Patients</div><div style="font-size:22px;font-weight:800;font-family:var(--m);color:var(--g)">6</div></div>
+      <div class="cd" style="text-align:center"><div style="font-size:9px;color:var(--t3)">GTT Completed</div><div style="font-size:22px;font-weight:800;font-family:var(--m);color:var(--bl)">4</div><div style="font-size:8px;color:var(--t3)">P104, P105 in progress</div></div>
+      <div class="cd" style="text-align:center"><div style="font-size:9px;color:var(--t3)">Critical Events</div><div style="font-size:22px;font-weight:800;font-family:var(--m);color:var(--r)">3</div><div style="font-size:8px;color:var(--t3)">P102 ALT 1455, P103 ALT 1977, P100 Trop 79</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 3. ORGAN DEEP DIVE ═══ -->
+<div class="scr" id="s-organ">
+  <button class="back" onclick="nav('cmd')">← Command Center</button>
+  <div id="organHTML"></div>
+</div>
+
+<!-- ═══ 4. LAB ANALYTICS ═══ -->
+<div class="scr" id="s-labs">
+  <div class="sh"><div><div class="st">Lab Analytics — All 31 Biomarkers</div><div class="ss">8 categories · Click any lab → Baseline, Trend, Change, Observations, Anomalies</div></div><div class="pills"><button class="pill on">By Category</button><button class="pill">Heatmap</button></div></div>
+  <div class="g4" style="margin-bottom:8px">
+    <div class="cd" style="border-left:2px solid var(--g);text-align:center"><div style="font-size:16px;font-weight:800;color:var(--g);font-family:var(--m)">6</div><div style="font-size:8px;color:var(--t3)">Tracked</div></div>
+    <div class="cd" style="border-left:2px solid var(--o);text-align:center"><div style="font-size:16px;font-weight:800;color:var(--o);font-family:var(--m)">3</div><div style="font-size:8px;color:var(--t3)">Partial</div></div>
+    <div class="cd" style="border-left:2px solid var(--r);text-align:center"><div style="font-size:16px;font-weight:800;color:var(--r);font-family:var(--m)">22</div><div style="font-size:8px;color:var(--t3)">Not tracked</div></div>
+    <div class="cd" style="border-left:2px solid var(--cy);text-align:center"><div style="font-size:16px;font-weight:800;color:var(--cy);font-family:var(--m)">4</div><div style="font-size:8px;color:var(--t3)">GTT-specific</div></div>
+  </div>
+  <div id="labCats"></div>
+  <!-- Lab Detail Overlay -->
+  <div id="labDetail" style="display:none"></div>
+</div>
+
+<!-- ═══ 5. GTT SAFETY MODULE ═══ -->
+<div class="scr" id="s-safety">
+  <div class="sh"><div><div class="st">Gene Therapy Safety Module</div><div class="ss">5 adverse event monitors · Cross-organ pattern detection</div></div><span class="badge" style="color:var(--g);background:var(--gb)">P-100</span></div>
+  
+  <div class="sf" style="border-left:3px solid var(--r)">
+    <div class="sf-h"><span style="font-size:16px">🫀</span><div class="sf-nm">Hepatotoxicity Monitor</div><div class="sf-st" style="color:var(--g);background:var(--gb)">RESOLVED</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">ALT</div><div class="sf-ck-v" style="color:var(--o)">145</div><div class="sf-ck-st" style="color:var(--o)">2.6× ULN</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">ALT Trend</div><div class="sf-ck-v" style="color:var(--g)">↓ declining</div><div class="sf-ck-st" style="color:var(--g)">GOOD</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">GGT (Cholestatic?)</div><div class="sf-ck-v" style="color:var(--g)">9</div><div class="sf-ck-st" style="color:var(--g)">NORMAL</div></div>
+    <div class="sf-ck" style="background:var(--rb)"><div class="sf-ck-nm">Bilirubin</div><div class="sf-ck-v" style="color:var(--t4)">—</div><div class="sf-ck-st" style="color:var(--r)">GAP</div></div>
+    <div class="sf-ck" style="background:var(--rb)"><div class="sf-ck-nm">Albumin</div><div class="sf-ck-v" style="color:var(--t4)">—</div><div class="sf-ck-st" style="color:var(--r)">GAP</div></div>
+    <div class="sf-ck" style="background:var(--rb)"><div class="sf-ck-nm">PT/INR</div><div class="sf-ck-v" style="color:var(--t4)">—</div><div class="sf-ck-st" style="color:var(--r)">GAP</div></div>
+  </div>
+
+  <div class="sf" style="border-left:3px solid var(--o)">
+    <div class="sf-h"><span style="font-size:16px">❤️</span><div class="sf-nm">Myocarditis Monitor</div><div class="sf-st" style="color:var(--g);background:var(--gb)">RESOLVED</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">Troponin (current)</div><div class="sf-ck-v" style="color:var(--g)">4</div><div class="sf-ck-st" style="color:var(--g)">NORMAL</div></div>
+    <div class="sf-ck" style="background:var(--ob)"><div class="sf-ck-nm">Peak Troponin</div><div class="sf-ck-v" style="color:var(--o)">79 (SL12)</div><div class="sf-ck-st" style="color:var(--g)">RESOLVED</div></div>
+    <div class="sf-ck" style="background:var(--rb)"><div class="sf-ck-nm">BNP</div><div class="sf-ck-v" style="color:var(--t4)">—</div><div class="sf-ck-st" style="color:var(--r)">GAP</div></div>
+    <div class="sf-ck" style="background:var(--rb)"><div class="sf-ck-nm">ECG</div><div class="sf-ck-v" style="color:var(--t4)">—</div><div class="sf-ck-st" style="color:var(--r)">GAP</div></div>
+    <div class="sf-ck" style="background:var(--rb)"><div class="sf-ck-nm">Echo LVEF</div><div class="sf-ck-v" style="color:var(--t4)">—</div><div class="sf-ck-st" style="color:var(--r)">GAP</div></div>
+  </div>
+
+  <div class="sf" style="border-left:3px solid var(--cy)">
+    <div class="sf-h"><span style="font-size:16px">🛡</span><div class="sf-nm">Complement TMA Monitor (Multi-Organ)</div><div class="sf-st" style="color:var(--g);background:var(--gb)">NOT DETECTED</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">Troponin (↑ in TMA)</div><div class="sf-ck-v" style="color:var(--g)">4</div><div class="sf-ck-st" style="color:var(--g)">OK</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">Platelets (↓ in TMA)</div><div class="sf-ck-v" style="color:var(--g)">275K</div><div class="sf-ck-st" style="color:var(--g)">OK</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">ALT (↑ in TMA)</div><div class="sf-ck-v" style="color:var(--o)">145</div><div class="sf-ck-st" style="color:var(--o)">ELEV</div></div>
+    <div class="sf-ck" style="background:var(--rb)"><div class="sf-ck-nm">LDH</div><div class="sf-ck-v" style="color:var(--t4)">—</div><div class="sf-ck-st" style="color:var(--r)">GAP</div></div>
+    <div class="sf-ck" style="background:var(--rb)"><div class="sf-ck-nm">Haptoglobin</div><div class="sf-ck-v" style="color:var(--t4)">—</div><div class="sf-ck-st" style="color:var(--r)">GAP</div></div>
+    <div class="sf-ck" style="background:var(--rb)"><div class="sf-ck-nm">Complement C3/C4</div><div class="sf-ck-v" style="color:var(--t4)">—</div><div class="sf-ck-st" style="color:var(--r)">GAP</div></div>
+    <div style="margin-top:4px;font-size:8px;color:var(--cy);padding:5px 7px;background:var(--s1);border-radius:4px;line-height:1.4">TMA requires ALL: ↑Trop + ↓PLT + ↑LDH + ↑ALT. PLT stable during Trop 79 spike → rules out TMA. But LDH/complement never measured.</div>
+  </div>
+
+  <div class="sf" style="border-left:3px solid var(--p)">
+    <div class="sf-h"><span style="font-size:16px">🔬</span><div class="sf-nm">Immune Rejection Monitor</div><div class="sf-st" style="color:var(--r);background:var(--rb)">UNKNOWN</div></div>
+    <div class="sf-ck" style="background:var(--rb)"><div class="sf-ck-nm">AAV Vector DNA</div><div class="sf-ck-v" style="color:var(--t4)">never tested</div><div class="sf-ck-st" style="color:var(--r)">❌</div></div>
+    <div class="sf-ck" style="background:var(--rb)"><div class="sf-ck-nm">T-cell Response</div><div class="sf-ck-v" style="color:var(--t4)">never tested</div><div class="sf-ck-st" style="color:var(--r)">❌</div></div>
+    <div class="sf-ck" style="background:var(--rb)"><div class="sf-ck-nm">Anti-AAV Antibodies</div><div class="sf-ck-v" style="color:var(--t4)">never tested</div><div class="sf-ck-st" style="color:var(--r)">❌</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">Immunosuppression</div><div class="sf-ck-v" style="color:var(--g)">Pred→Vamo</div><div class="sf-ck-st" style="color:var(--g)">ACTIVE</div></div>
+  </div>
+
+  <div class="sf" style="border-left:3px solid var(--pk)">
+    <div class="sf-h"><span style="font-size:16px">💊</span><div class="sf-nm">Steroid Toxicity Monitor</div><div class="sf-st" style="color:var(--o);background:var(--ob)">INCOMPLETE</div></div>
+    <div class="sf-ck" style="background:var(--ob)"><div class="sf-ck-nm">🦴 Bone (DEXA)</div><div class="sf-ck-v" style="color:var(--r)">Low density</div><div class="sf-ck-st" style="color:var(--r)">OVERDUE</div></div>
+    <div class="sf-ck" style="background:var(--rb)"><div class="sf-ck-nm">🦴 Vitamin D</div><div class="sf-ck-v" style="color:var(--t4)">never tested</div><div class="sf-ck-st" style="color:var(--r)">❌</div></div>
+    <div class="sf-ck" style="background:var(--rb)"><div class="sf-ck-nm">🧪 HbA1C</div><div class="sf-ck-v" style="color:var(--t4)">never tested</div><div class="sf-ck-st" style="color:var(--r)">❌</div></div>
+    <div class="sf-ck" style="background:var(--rb)"><div class="sf-ck-nm">🧪 Lipid Panel</div><div class="sf-ck-v" style="color:var(--t4)">never tested</div><div class="sf-ck-st" style="color:var(--r)">❌</div></div>
+    <div class="sf-ck" style="background:var(--s1)"><div class="sf-ck-nm">🧪 Testosterone</div><div class="sf-ck-v" style="color:var(--t3)">age 8</div><div class="sf-ck-st" style="color:var(--t3)">FUTURE</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">💊 Steroid Switch</div><div class="sf-ck-v" style="color:var(--g)">Vamorolone 3/15</div><div class="sf-ck-st" style="color:var(--g)">✓</div></div>
+  </div>
+</div>
+
+<!-- ═══ 6. VIDEO AI ═══ -->
+<div class="scr" id="s-video">
+  <div class="sh"><div><div class="st">Functional Video AI</div><div class="ss">Upload → AI scores NSAA + detects compensatory patterns → feeds 💪Muscle organ</div></div></div>
+  <div class="g2">
+    <div class="cd"><div class="cd-t" style="margin-bottom:6px">Upload Video</div><div style="border:2px dashed var(--bd);border-radius:6px;padding:20px;text-align:center;cursor:pointer;background:var(--s1)"><div style="font-size:24px;margin-bottom:2px">🎥</div><div style="font-size:10px;font-weight:600">Drop or click</div></div></div>
+    <div class="cd"><div class="cd-t" style="margin-bottom:6px">NSAA Score — P100 (6m)</div>
+      <div style="display:flex;gap:8px"><div style="text-align:center"><div style="width:52px;height:52px;border-radius:50%;border:3px solid var(--g);display:flex;align-items:center;justify-content:center;flex-direction:column;margin:0 auto 3px"><div style="font-size:18px;font-weight:800;font-family:var(--m);color:var(--g)">30</div><div style="font-size:6px;color:var(--t3)">/34</div></div><div style="font-size:7px;color:var(--g)">88th %ile</div></div>
+      <div style="flex:1;max-height:150px;overflow-y:auto">
+        <div class="fb"><div class="fb-n">Stand from floor</div><div class="fb-b"><div class="fb-f" style="width:100%;background:var(--g)"></div></div><div class="fb-s up">2</div></div>
+        <div class="fb"><div class="fb-n">Walk 10m</div><div class="fb-b"><div class="fb-f" style="width:100%;background:var(--g)"></div></div><div class="fb-s up">2</div></div>
+        <div class="fb"><div class="fb-n">Descend step</div><div class="fb-b"><div class="fb-f" style="width:50%;background:var(--o)"></div></div><div class="fb-s" style="color:var(--o)">1</div></div>
+        <div class="fb"><div class="fb-n">Stand 1 leg (L)</div><div class="fb-b"><div class="fb-f" style="width:50%;background:var(--o)"></div></div><div class="fb-s" style="color:var(--o)">1</div></div>
+        <div class="fb"><div class="fb-n">Hop (L)</div><div class="fb-b"><div class="fb-f" style="width:50%;background:var(--o)"></div></div><div class="fb-s" style="color:var(--o)">1</div></div>
+        <div class="fb"><div class="fb-n">Run 10m</div><div class="fb-b"><div class="fb-f" style="width:100%;background:var(--g)"></div></div><div class="fb-s up">2</div></div>
+      </div></div>
+    </div>
+  </div>
+  <div class="cd" style="border-left:3px solid var(--p);margin-top:4px"><div style="display:flex;align-items:center;gap:4px;margin-bottom:3px"><span>🤖</span><span style="font-size:10px;font-weight:600">AI Observations</span></div><div style="font-size:9px;color:var(--t2);line-height:1.5;font-family:var(--m)"><span style="color:var(--g)">●</span> Gait symmetric, no waddling. <span style="color:var(--o)">●</span> Left-side asymmetry: hop/stand L:1/2 = early decline signal. <span style="color:var(--bl)">●</span> Minimal Gowers' sign.</div></div>
+</div>
+
+<!-- ═══ 7. DOCUMENTS ═══ -->
+<div class="scr" id="s-docs">
+  <div class="sh"><div><div class="st">Documents & Notes</div><div class="ss">Upload → AI extracts → routes to Organ × Dimension</div></div><button style="padding:5px 10px;border-radius:5px;border:1px solid var(--g);background:var(--gb);color:var(--g);font-size:9px;font-weight:600">+ Upload</button></div>
+  <div class="cd" style="cursor:pointer"><div style="display:flex;justify-content:space-between;margin-bottom:2px"><span style="font-size:8px;font-weight:700;color:var(--g)">CLINICAL NOTE</span><span style="font-size:8px;color:var(--t3);font-family:var(--m)">Feb 8, 2024</span></div><div style="font-size:9px;color:var(--t2);line-height:1.4">6-month post-GTT. NSAA 24→30. ALT normalized. Troponin resolved. Vamorolone switch.</div><div style="display:flex;gap:2px;margin-top:3px"><span class="badge" style="color:var(--g);background:var(--gb)">→ 💪Response</span><span class="badge" style="color:var(--p);background:var(--pb)">→ 🦴Meds</span><span class="badge" style="color:var(--g);background:var(--gb)">→ 🫀Response</span></div></div>
+  <div class="cd" style="cursor:pointer"><div style="display:flex;justify-content:space-between;margin-bottom:2px"><span style="font-size:8px;font-weight:700;color:var(--p)">GENETIC REPORT</span><span style="font-size:8px;color:var(--t3);font-family:var(--m)">Jul 1, 2022</span></div><div style="font-size:9px;color:var(--t2)">Exon 41 c.5868G>A (p.Trp1956*) nonsense variant.</div><div style="display:flex;gap:2px;margin-top:3px"><span class="badge" style="color:var(--p);background:var(--pb)">→ Profile</span></div></div>
+  <div class="cd" style="cursor:pointer"><div style="display:flex;justify-content:space-between;margin-bottom:2px"><span style="font-size:8px;font-weight:700;color:var(--o)">LAB PDF</span><span style="font-size:8px;color:var(--t3);font-family:var(--m)">Nov 21, 2023</span></div><div style="font-size:9px;color:var(--t2)">SL12 safety labs. Troponin 79 (critical). Cardiac workup ordered.</div><div style="display:flex;gap:2px;margin-top:3px"><span class="badge" style="color:var(--r);background:var(--rb)">→ ❤️Safety</span><span class="badge" style="color:var(--o);background:var(--ob)">ANOMALY</span></div></div>
+  <div class="cd"><div style="display:flex;align-items:center;gap:4px;margin-bottom:4px"><span>🤖</span><span style="font-size:10px;font-weight:600">Document Intelligence</span></div><div style="font-size:9px;color:var(--t2)">4 docs · 23 entities extracted · 18 auto-routed to organ×dimension</div></div>
+</div>
+
+<!-- ═══ 8. SCHEDULE ═══ -->
+<div class="scr" id="s-sched">
+  <div class="sh"><div><div class="st">Monitoring Schedule</div><div class="ss">GTT protocol-aware → feeds 📋Protocol for every organ</div></div></div>
+  <div class="cd"><div style="font-size:9px;font-weight:700;margin-bottom:6px">P100 — Gene Therapy Protocol</div>
+    <div style="display:flex;flex-direction:column;gap:3px;font-size:9px">
+      <div style="display:flex;align-items:center;gap:6px;padding:4px 7px;background:var(--gb);border-radius:4px"><span style="width:110px;font-weight:600">🫀 Liver</span><span style="flex:1;color:var(--t2)">Weekly×12→monthly→q3m</span><span class="badge" style="color:var(--g);background:var(--gb)">ON TRACK</span></div>
+      <div style="display:flex;align-items:center;gap:6px;padding:4px 7px;background:var(--gb);border-radius:4px"><span style="width:110px;font-weight:600">❤️ Cardiac Echo</span><span style="flex:1;color:var(--t2)">q3-6m Year 1</span><span class="badge" style="color:var(--bl);background:var(--blb)">MAR 25</span></div>
+      <div style="display:flex;align-items:center;gap:6px;padding:4px 7px;background:var(--gb);border-radius:4px"><span style="width:110px;font-weight:600">💪 NSAA</span><span style="flex:1;color:var(--t2)">q3-6m</span><span class="badge" style="color:var(--bl);background:var(--blb)">MAR 25</span></div>
+      <div style="display:flex;align-items:center;gap:6px;padding:4px 7px;background:var(--rb);border-radius:4px"><span style="width:110px;font-weight:600">🦴 DEXA</span><span style="flex:1;color:var(--t2)">q1-2yr</span><span class="badge" style="color:var(--r);background:var(--rb)">OVERDUE</span></div>
+      <div style="display:flex;align-items:center;gap:6px;padding:4px 7px;background:var(--rb);border-radius:4px"><span style="width:110px;font-weight:600">🦴 Vitamin D</span><span style="flex:1;color:var(--t2)">q6-12m</span><span class="badge" style="color:var(--r);background:var(--rb)">NEVER</span></div>
+      <div style="display:flex;align-items:center;gap:6px;padding:4px 7px;background:var(--rb);border-radius:4px"><span style="width:110px;font-weight:600">🛡 AAV DNA</span><span style="flex:1;color:var(--t2)">q1-3m initially</span><span class="badge" style="color:var(--r);background:var(--rb)">NEVER</span></div>
+      <div style="display:flex;align-items:center;gap:6px;padding:4px 7px;background:var(--ob);border-radius:4px"><span style="width:110px;font-weight:600">🫁 PFTs</span><span style="flex:1;color:var(--t2)">q6-12m</span><span class="badge" style="color:var(--o);background:var(--ob)">DUE</span></div>
+      <div style="display:flex;align-items:center;gap:6px;padding:4px 7px;background:var(--s1);border-radius:4px"><span style="width:110px;font-weight:600">🧠 Neuro</span><span style="flex:1;color:var(--t2)">Annual</span><span class="badge" style="color:var(--t3);background:var(--s2)">AUG 25</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ 9. CROSS-ORGAN ═══ -->
+<div class="scr" id="s-cross">
+  <div class="sh"><div><div class="st">Cross-Organ Intelligence</div><div class="ss">Full cohort heatmap · Comparison · Correlations</div></div></div>
+  <div class="cw"><div class="cw-t">Biomarker Heatmap — P100 Post-GTT (Organ + Dimension columns)</div>
+    <div class="hm"><table><thead><tr><th>Marker</th><th>Ref</th><th>Pre</th><th>SL1</th><th>SL2</th><th>SL3</th><th>SL4</th><th>SL5</th><th>SL6</th><th>SL7</th><th>SL8</th><th>SL9</th><th>SL10</th><th>SL11</th><th>SL12</th><th>6m</th><th>Organ</th><th>Dim</th></tr></thead><tbody>
+      <tr><td style="text-align:left;font-weight:600">AST</td><td>10-40</td><td><span class="hc hx">583</span></td><td><span class="hc hh">264</span></td><td><span class="hc hh">366</span></td><td><span class="hc hh">235</span></td><td><span class="hc hh">238</span></td><td><span class="hc he">177</span></td><td><span class="hc he">177</span></td><td><span class="hc he">100</span></td><td><span class="hc he">100</span></td><td><span class="hc he">112</span></td><td><span class="hc he">135</span></td><td><span class="hc he">178</span></td><td><span class="hc he">152</span></td><td><span class="hc he">118</span></td><td style="color:var(--g)">🫀</td><td style="font-size:6px;color:var(--r)">Safety</td></tr>
+      <tr><td style="text-align:left;font-weight:600">ALT</td><td>7-56</td><td><span class="hc hx">616</span></td><td><span class="hc hh">416</span></td><td><span class="hc hh">430</span></td><td><span class="hc hh">338</span></td><td><span class="hc hh">305</span></td><td><span class="hc he">191</span></td><td><span class="hc he">191</span></td><td><span class="hc he">132</span></td><td><span class="hc he">132</span></td><td><span class="hc he">138</span></td><td><span class="hc he">215</span></td><td><span class="hc he">152</span></td><td><span class="hc he">115</span></td><td><span class="hc he">145</span></td><td style="color:var(--g)">🫀</td><td style="font-size:6px;color:var(--g)">Resp</td></tr>
+      <tr><td style="text-align:left;font-weight:600">GGT</td><td>0-30</td><td><span class="hc hn">8</span></td><td><span class="hc hn">8</span></td><td><span class="hc hn">6</span></td><td><span class="hc hn">7</span></td><td><span class="hc hn">7</span></td><td><span class="hc hn">8</span></td><td><span class="hc hn">8</span></td><td><span class="hc hn">9</span></td><td><span class="hc hn">9</span></td><td><span class="hc hn">9</span></td><td><span class="hc hn">9</span></td><td><span class="hc hn">11</span></td><td><span class="hc hn">10</span></td><td><span class="hc hn">9</span></td><td style="color:var(--g)">🫀</td><td style="font-size:6px;color:var(--o)">Risk</td></tr>
+      <tr><td style="text-align:left;font-weight:600">Trop</td><td>0-14</td><td><span class="hc hn">12</span></td><td><span class="hc hn">4</span></td><td><span class="hc hn">6</span></td><td><span class="hc hn">5</span></td><td><span class="hc hn">4</span></td><td><span class="hc hn">6</span></td><td><span class="hc hn">6</span></td><td><span class="hc hn">7</span></td><td><span class="hc hn">7</span></td><td><span class="hc hn">6</span></td><td><span class="hc hn">7</span></td><td style="color:var(--t4)">—</td><td><span class="hc hx">79</span></td><td><span class="hc hn">4</span></td><td style="color:var(--r)">❤️</td><td style="font-size:6px;color:var(--r)">Safety</td></tr>
+      <tr><td style="text-align:left;font-weight:600">PLT</td><td>150-400</td><td><span class="hc hn">387</span></td><td><span class="hc hn">288</span></td><td><span class="hc he">411</span></td><td><span class="hc hn">393</span></td><td><span class="hc he">450</span></td><td><span class="hc hn">383</span></td><td><span class="hc hn">383</span></td><td><span class="hc hn">388</span></td><td><span class="hc hn">388</span></td><td><span class="hc he">404</span></td><td><span class="hc hn">337</span></td><td><span class="hc hn">334</span></td><td><span class="hc hn">386</span></td><td><span class="hc hn">275</span></td><td style="color:var(--cy)">🩸</td><td style="font-size:6px;color:var(--o)">TMA</td></tr>
+      <tr><td style="text-align:left;font-weight:600">CK</td><td>22-198</td><td><span class="hc hx">17461</span></td><td colspan="12" style="color:var(--t4);font-size:7px">— not measured weekly —</td><td><span class="hc hx">2257</span></td><td style="color:var(--p)">💪</td><td style="font-size:6px;color:var(--g)">Resp</td></tr>
+    </tbody></table></div>
+  </div>
+  <div class="cw"><div class="cw-t">Cohort ALT Recovery Comparison</div><canvas id="cCohort" height="140"></canvas></div>
+</div>
+
+<!-- ═══ 10. AI CHAT ═══ -->
+<div class="scr" id="s-chat">
+  <div class="sh"><div><div class="st">Ask AdiCare AI</div><div class="ss">Organ × Dimension × Lab–aware queries</div></div></div>
+  <div style="display:flex;flex-direction:column;height:calc(100vh - 120px)">
+    <div class="sugg" id="cSugg">
+      <button class="sugg-b" onclick="sC('P100 liver all 6 dimensions')">P100 liver 6 dims</button>
+      <button class="sugg-b" onclick="sC('Compare cardiac safety across cohort')">Cardiac safety cohort</button>
+      <button class="sugg-b" onclick="sC('What tests are overdue?')">Overdue tests</button>
+      <button class="sugg-b" onclick="sC('Which labs are not being tracked?')">Missing labs</button>
+      <button class="sugg-b" onclick="sC('Is P100 NSAA from GTT or steroids?')">NSAA: GTT vs steroids?</button>
+    </div>
+    <div id="cMsgs" style="flex:1;display:flex;flex-direction:column;gap:5px;overflow-y:auto;margin-bottom:6px"></div>
+    <div style="display:flex;gap:4px"><input id="cIn" style="flex:1;padding:7px 10px;border-radius:6px;background:var(--s2);border:1px solid var(--bd);color:var(--t1);font-size:10px;font-family:var(--f);outline:none" placeholder="Ask about organs, labs, dimensions..." onkeydown="if(event.key==='Enter')sC()"><button onclick="sC()" style="padding:0 12px;border-radius:6px;border:none;background:var(--g);color:#000;font-weight:700;font-size:10px">Send</button></div>
+  </div>
+</div>
+
+</div></div>
+
+<script>
+/* ═══ DATA ═══ */
+const OD=[
+  {k:'liver',i:'🫀',n:'Liver',c:'#00E0B0',s:76,st:'Recovering',dims:{safety:{c:'var(--r)',items:[{i:'🔴',n:'AAV Hepatotoxicity',w:'ALT peaked 616. GGT normal → immune-mediated. P103: 1977 crisis.',th:'ALT>500→steroids · >1000→IV methylpred'}]},response:{c:'var(--g)',items:[{i:'📈',n:'Recovery Slope',w:'616→145 (↓77%). Best in cohort. Speed at SL6 predicts motor outcomes.'}]},meds:{c:'var(--p)',items:[{i:'💊',n:'Steroid Confound',w:'Prednisone elevates ALT. GGT differentiates. Taper 28→19.5mg correlated with SL9 rebound.'}]},risk:{c:'var(--o)',items:[{i:'🔮',n:'GGT Early Warning',w:'GGT slope predicts ALT crash. P101: 6→47→63 preceded worst ALT. P100 GGT flat = LOW risk.'}]},progression:{c:'var(--bl)',items:[{i:'📉',n:'CK-Driven Baseline',w:'AST/ALT elevated from CK leakage. GGT normal = muscle origin, not liver.'}]},protocol:{c:'var(--cy)',items:[{i:'📋',n:'Weekly→Monthly→Q3m',w:'93% compliant. 1 minor gap.'}]}}},
+  {k:'cardiac',i:'❤️',n:'Cardiac',c:'#FF5C6C',s:62,st:'Watch',dims:{safety:{c:'var(--r)',items:[{i:'🔴',n:'AAV Myocarditis',w:'P100: Trop 79 at SL12 (delayed). P103: 111. Any >20 → ECG+Echo.',th:'Trop>20→ECG/Echo · >100→emergency'}]},progression:{c:'var(--bl)',items:[{i:'📉',n:'DMD Cardiomyopathy',w:'Progressive LVEF decline. Independent of GTT.'}]},response:{c:'var(--g)',items:[{i:'✅',n:'Recovery',w:'79→4 by 6m = resolved. LVEF stability needed.'}]},risk:{c:'var(--o)',items:[{i:'🔮',n:'TMA Pattern',w:'↑Trop + ↓PLT + ↑LDH + ↑ALT = emergency. P100 PLT stable → ruled out.'}]},protocol:{c:'var(--cy)',items:[{i:'📋',n:'Echo q3-6m Y1',w:'Echo due March 2025. Troponin in weekly labs.'}]}}},
+  {k:'muscle',i:'💪',n:'Muscle',c:'#B67EFF',s:88,st:'Improving',dims:{response:{c:'var(--g)',items:[{i:'🏆',n:'PRIMARY ENDPOINT',w:'NSAA 24→30 (+25%). CK 17,461→2,257 (↓87%). All timed tests improved.'}]},progression:{c:'var(--bl)',items:[{i:'📉',n:'Natural History',w:'Untreated: NSAA -2-4/yr. Loss of ambulation by 10-14.'}]},meds:{c:'var(--p)',items:[{i:'⚠️',n:'Steroid Confounder',w:'Steroids ALSO improve NSAA. But 6m gain happened WHILE dose decreased → favors GTT.'}]},risk:{c:'var(--o)',items:[{i:'🎥',n:'Video AI Patterns',w:'Left-side asymmetry (hop L:1/2, stand L:1/2) = early decline signal.'}]},protocol:{c:'var(--cy)',items:[{i:'📋',n:'NSAA q3-6m',w:'On track. Biopsy pending.'}]}}},
+  {k:'bone',i:'🦴',n:'Bone',c:'#FF9F43',s:45,st:'At Risk',dims:{meds:{c:'var(--p)',items:[{i:'🔴',n:'Steroid Osteoporosis',w:'DEXA + VitD both overdue. Vamorolone switch 3/15.',th:'DEXA Z<-2.0+fx→bisphosphonate'}]},risk:{c:'var(--o)',items:[{i:'🔮',n:'Fracture Prediction',w:'Low VitD + ↑PTH + ↑CTX = bone resorption. All unmeasured.'}]},protocol:{c:'var(--cy)',items:[{i:'⚠️',n:'DEXA + VitD OVERDUE',w:'DEXA never baselined on Vamorolone. VitD never recorded.'}]}}},
+  {k:'pulmonary',i:'🫁',n:'Pulmonary',c:'var(--t4)',s:0,st:'Pending',dims:{progression:{c:'var(--bl)',items:[{i:'🔴',n:'Leading Cause of Death',w:'FVC drops 4-5%/yr. <50%→ventilation. No PFT data for P100.'}]},protocol:{c:'var(--cy)',items:[{i:'⚠️',n:'PFTs Due',w:'FVC + PCF never recorded.'}]}}},
+  {k:'endocrine',i:'🧪',n:'Endocrine',c:'#B67EFF',s:55,st:'Steroid FX',dims:{meds:{c:'var(--p)',items:[{i:'💊',n:'Full Steroid Spectrum',w:'Cushingoid, insulin resistance, growth, puberty, adrenal, lipids. All untested for P100.'}]},risk:{c:'var(--o)',items:[{i:'🔮',n:'Metabolic Syndrome',w:'Rising HbA1C + weight = pre-diabetes. Low testosterone at 10-12 = puberty delay.'}]}}},
+  {k:'renal',i:'🫘',n:'Renal',c:'#00E0B0',s:70,st:'Stable',dims:{meds:{c:'var(--p)',items:[{i:'💊',n:'Use Cystatin C eGFR',w:'Standard eGFR unreliable in DMD. Low muscle → falsely low creatinine.'}]}}},
+  {k:'heme',i:'🩸',n:'Hematology',c:'#00E0B0',s:80,st:'Normal',dims:{safety:{c:'var(--r)',items:[{i:'🟡',n:'PLT in TMA',w:'↓PLT = TMA signal. P101: 682-819 persistent = reactive, NOT TMA.'}]},meds:{c:'var(--p)',items:[{i:'💊',n:'Iron Anemia',w:'P101: Ferrous Sulfate Nov 8–Feb 20. CBC tracked.'}]}}},
+  {k:'immune',i:'🛡',n:'Immune(GTT)',c:'#00D4E8',s:70,st:'Monitoring',dims:{safety:{c:'var(--r)',items:[{i:'🔴',n:'T-cell + TMA',w:'AAV DNA, T-cell, Anti-AAV Ab: ALL never tested for P100.',th:'↑Trop+↓PLT+↑LDH+↑ALT = TMA → EMERGENCY'}]},protocol:{c:'var(--cy)',items:[{i:'⚠️',n:'GTT Tests Missed',w:'Most missed tests — labs don\'t know to order them.'}]}}},
+  {k:'neuro',i:'🧠',n:'Neuro',c:'var(--t4)',s:0,st:'Annual',dims:{progression:{c:'var(--bl)',items:[{i:'🧠',n:'Cognitive',w:'~1/3 DMD have ASD/learning. P102: severe ASD. Annual screening.'}]}}},
+];
+const dimLabels={safety:'⚠️ Safety',response:'✅ Response',meds:'💊 Meds',risk:'🔮 Risk',progression:'📉 Progression',protocol:'📋 Protocol'};
+const patients=[
+  {id:100,ex:'Exon 41',age:8,st:'Stable',sc:'var(--g)',gen:'c.5868G>A (p.Trp1956*)',co:'Low bone density',wt:'28.1 kg',sterB:'20mg',sterC:'19.5mg→Vamorolone',gtt:'8/18/23',orgs:{liver:76,cardiac:62,muscle:88,bone:45,endocrine:55}},
+  {id:101,ex:'Exon 46-47',age:7,st:'Watch',sc:'var(--o)',gen:'Deletion exon 46-47',co:'Low bone density, weight gain, cushingoid, iron anemia',wt:'16.1 kg',sterB:'Naïve→22.5mg',sterC:'21mg→Vamorolone',gtt:'8/18/23',orgs:{liver:48,cardiac:75,muscle:72,bone:40,endocrine:42}},
+  {id:102,ex:'Exon 53-55',age:7,st:'Critical',sc:'var(--r)',gen:'Deletion exons 53-55',co:'Severe ASD, Non-verbal',wt:'47.7 kg',sterB:'33mg',sterC:'90mg',gtt:'2/16/24',orgs:{liver:30,cardiac:55,muscle:42,bone:35}},
+  {id:103,ex:'Exon 7',age:7,st:'Critical',sc:'var(--r)',gen:'c.583C>T (p.Arg195*)',co:'Mild ASD',wt:'29.1 kg',sterB:'10mg',sterC:'80mg→IV methylpred',gtt:'3/1/24',orgs:{liver:22,cardiac:40,muscle:65,bone:38}},
+  {id:104,ex:'Exon 2',age:6,st:'New',sc:'var(--bl)',gen:'Out-of-frame Gain Exon 2',co:'None',wt:'15.3 kg',sterB:'11.4mg',sterC:'25mg',gtt:'4/5/24',orgs:{}},
+  {id:105,ex:'Exon 50-52',age:7,st:'New',sc:'var(--bl)',gen:'Deletion exons 50-52',co:'None',wt:'—',sterB:'15mg',sterC:'30mg',gtt:'4/5/24',orgs:{}},
+];
+
+const labCats=[
+  {n:'🫀 Liver / Hepatic',c:'var(--g)',labs:[
+    {n:'AST',ref:'10-40',orgs:['🫀Liver','💪Muscle'],dims:['Safety','Response'],st:'tracked',stc:'var(--g)'},
+    {n:'ALT',ref:'7-56',orgs:['🫀Liver'],dims:['Safety','Response','Meds','Risk','Progression'],st:'tracked',stc:'var(--g)'},
+    {n:'GGT',ref:'0-30',orgs:['🫀Liver'],dims:['Differentiator','Risk'],st:'tracked',stc:'var(--g)'},
+    {n:'Bilirubin',ref:'0.1-1.2',orgs:['🫀Liver'],dims:['Safety','Risk'],st:'partial',stc:'var(--o)'},
+    {n:'ALP',ref:'44-147',orgs:['🫀Liver','🦴Bone'],dims:['Safety','Meds'],st:'missing',stc:'var(--r)'},
+    {n:'Albumin',ref:'3.5-5.5',orgs:['🫀Liver'],dims:['Progression'],st:'missing',stc:'var(--r)'},
+    {n:'Total Protein',ref:'6-8.3',orgs:['🫀Liver'],dims:['Progression'],st:'missing',stc:'var(--r)'},
+    {n:'PT/INR/PTT',ref:'11-13.5s/0.8-1.1',orgs:['🫀Liver','🩸Heme'],dims:['Safety'],st:'partial',stc:'var(--o)'},
+  ]},
+  {n:'❤️ Cardiac',c:'var(--r)',labs:[
+    {n:'Troponin I',ref:'0-14',orgs:['❤️Cardiac','🛡Immune'],dims:['Safety','Risk(TMA)','Response'],st:'tracked',stc:'var(--g)'},
+    {n:'BNP',ref:'<100',orgs:['❤️Cardiac'],dims:['Progression','Safety'],st:'missing',stc:'var(--r)'},
+    {n:'CK',ref:'22-198',orgs:['💪Muscle','❤️Cardiac','🫀Liver'],dims:['Progression','Response','Safety'],st:'sparse',stc:'var(--o)'},
+  ]},
+  {n:'💪 Muscle',c:'var(--p)',labs:[
+    {n:'Creatine Kinase',ref:'22-198 (DMD: 10-50K)',orgs:['💪Muscle'],dims:['DMD Paradox','Response'],st:'sparse',stc:'var(--o)'},
+    {n:'Lactic Acid',ref:'0.5-2.2',orgs:['💪Muscle'],dims:['Progression'],st:'missing',stc:'var(--r)'},
+  ]},
+  {n:'🦴 Bone / Mineral',c:'var(--o)',labs:[
+    {n:'Vitamin D 25-OH',ref:'30-100',orgs:['🦴Bone'],dims:['Meds','Risk','Protocol'],st:'1 value',stc:'var(--o)'},
+    {n:'Calcium + Ionized Ca',ref:'8.5-10.5/4.5-5.3',orgs:['🦴Bone','❤️Cardiac'],dims:['Meds'],st:'missing',stc:'var(--r)'},
+    {n:'Phosphorus',ref:'3.4-7.0',orgs:['🦴Bone'],dims:['Meds'],st:'missing',stc:'var(--r)'},
+    {n:'PTH',ref:'15-65',orgs:['🦴Bone'],dims:['Risk predict'],st:'missing',stc:'var(--r)'},
+    {n:'Collagen CTX',ref:'varies',orgs:['🦴Bone'],dims:['Risk predict'],st:'missing',stc:'var(--r)'},
+    {n:'ALP (bone fraction)',ref:'varies',orgs:['🦴Bone','🫀Liver'],dims:['Dual organ'],st:'missing',stc:'var(--r)'},
+    {n:'Magnesium',ref:'1.7-2.2',orgs:['🦴Bone','❤️Cardiac'],dims:['Meds'],st:'missing',stc:'var(--r)'},
+  ]},
+  {n:'🫘 Renal',c:'var(--bl)',labs:[
+    {n:'Cystatin C eGFR (CKiD)',ref:'>90',orgs:['🫘Renal'],dims:['DMD-specific'],st:'missing',stc:'var(--r)'},
+    {n:'BUN/Creatinine',ref:'6-20/0.2-0.7',orgs:['🫘Renal'],dims:['Meds'],st:'missing',stc:'var(--r)'},
+    {n:'Urine Ca/Cr/Osm',ref:'varies',orgs:['🫘Renal','🦴Bone'],dims:['Meds'],st:'missing',stc:'var(--r)'},
+  ]},
+  {n:'🧪 Endocrine / Metabolic',c:'var(--p)',labs:[
+    {n:'HbA1C',ref:'<5.7%',orgs:['🧪Endocrine'],dims:['Meds','Risk'],st:'missing',stc:'var(--r)'},
+    {n:'Insulin (Fasting)',ref:'2-25',orgs:['🧪Endocrine'],dims:['Meds'],st:'missing',stc:'var(--r)'},
+    {n:'Glucose',ref:'70-100',orgs:['🧪Endocrine'],dims:['Meds'],st:'missing',stc:'var(--r)'},
+    {n:'Testosterone',ref:'age-dep',orgs:['🧪Endocrine'],dims:['Meds','Risk'],st:'missing',stc:'var(--r)'},
+    {n:'FSH',ref:'age-dep',orgs:['🧪Endocrine'],dims:['Meds'],st:'missing',stc:'var(--r)'},
+    {n:'TSH/T4',ref:'0.5-5/0.8-1.8',orgs:['🧪Endocrine'],dims:['Meds'],st:'missing',stc:'var(--r)'},
+    {n:'Lipid Panel',ref:'TC<200',orgs:['🧪Endocrine','❤️Cardiac'],dims:['Meds','Risk'],st:'missing',stc:'var(--r)'},
+    {n:'Vitamin B12',ref:'200-900',orgs:['🩸Heme'],dims:['Meds'],st:'missing',stc:'var(--r)'},
+  ]},
+  {n:'🩸 Hematology',c:'var(--cy)',labs:[
+    {n:'CBC (WBC/Hgb/Hct/PLT)',ref:'varies',orgs:['🩸Heme','🛡Immune'],dims:['Risk(TMA)','Meds'],st:'tracked',stc:'var(--g)'},
+  ]},
+  {n:'🛡 GTT-Specific Immune',c:'var(--r)',labs:[
+    {n:'AAV Vector DNA (qPCR)',ref:'→undetectable',orgs:['🛡Immune'],dims:['Response','Safety'],st:'never',stc:'var(--r)'},
+    {n:'T-cell Response',ref:'negative',orgs:['🛡Immune'],dims:['Safety','Risk'],st:'never',stc:'var(--r)'},
+    {n:'Anti-AAV Antibodies',ref:'low/absent',orgs:['🛡Immune'],dims:['Safety'],st:'never',stc:'var(--r)'},
+    {n:'Complement C3/C4 + LDH',ref:'90-180/10-40',orgs:['🛡Immune','❤️Cardiac','🫀Liver'],dims:['TMA Emergency'],st:'never',stc:'var(--r)'},
+  ]},
+];
+
+/* ═══ NAV ═══ */
+function nav(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.sb-b').forEach(b=>b.classList.remove('on'));
+  document.getElementById('s-'+id).classList.add('on');
+  const map={cmd:0,reg:1,labs:2,safety:3,video:4,docs:5,sched:6,cross:7,chat:8};
+  const btns=document.querySelectorAll('.sb-b');
+  if(map[id]!==undefined&&btns[map[id]])btns[map[id]].classList.add('on');
+  document.querySelector('.ct').scrollTop=0;
+  if(id==='cmd')setTimeout(initCmd,80);
+  if(id==='cross')setTimeout(initCross,80);
+  if(id==='reg')buildReg();
+  if(id==='labs')buildLabs();
+}
+
+/* ═══ ORGAN GRID ═══ */
+function buildOG(){document.getElementById('orgGrid').innerHTML=OD.map(o=>`<div class="oc" onclick="openOrg('${o.k}')"><div class="or" style="background:${o.c}10">${o.i}<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="22" stroke="${o.c}" stroke-dasharray="${Math.round(o.s*1.38)} 138"/></svg></div><div class="on-nm">${o.n}</div><div class="on-sc" style="color:${o.c}">${o.s||'—'} ${o.st}</div></div>`).join('')}
+
+/* ═══ ORGAN DEEP DIVE ═══ */
+function openOrg(k){
+  const o=OD.find(x=>x.k===k);if(!o)return;
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));
+  document.getElementById('s-organ').classList.add('on');
+  document.querySelector('.ct').scrollTop=0;
+  const dks=Object.keys(o.dims);
+  let h=`<div class="oh"><div class="oh-i" style="background:${o.c}10">${o.i}</div><div style="flex:1"><div class="oh-n">${o.n}</div><div class="oh-s">${o.dims[dks[0]]?.items[0]?.w?.substring(0,70)||''}...</div></div></div>`;
+  h+=`<div class="dt">${dks.map((dk,i)=>`<button class="dtb${i===0?' on':''}" onclick="swD(this,'dp-${k}-${dk}')">${dimLabels[dk]||dk}</button>`).join('')}</div>`;
+  dks.forEach((dk,i)=>{const d=o.dims[dk];h+=`<div class="dp${i===0?' on':''}" id="dp-${k}-${dk}">${d.items.map(it=>`<div class="wi"><div class="wi-h"><div class="wi-ic">${it.i}</div><div class="wi-nm">${it.n}</div></div><div class="wi-w">${it.w}</div>${it.th?`<div class="wi-th" style="color:var(--r);background:var(--rb)">${it.th}</div>`:''}</div>`).join('')}</div>`});
+  if(k==='liver')h+=`<div class="cw" style="margin-top:4px"><div class="cw-t">ALT + GGT + Steroid Dose</div><canvas id="oLC" height="120"></canvas></div>`;
+  if(k==='muscle')h+=`<div class="cw" style="margin-top:4px"><div class="cw-t">NSAA + Steroid Overlay</div><canvas id="oMC" height="110"></canvas></div>`;
+  document.getElementById('organHTML').innerHTML=h;
+  if(k==='liver')setTimeout(()=>{new Chart(document.getElementById('oLC'),{type:'line',data:{labels:['Pre','SL1','SL2','SL3','SL4','SL5','SL6','SL7','SL8','SL9','SL10','SL11','SL12','6m'],datasets:[{label:'ALT',data:[616,416,430,338,305,191,191,132,132,138,215,152,115,145],borderColor:'#FF9F43',tension:.3,pointRadius:2,fill:true,backgroundColor:'#FF9F4310'},{label:'GGT',data:[8,8,6,7,7,8,8,9,9,9,9,11,10,9],borderColor:'#B67EFF',tension:.3,pointRadius:2,yAxisID:'y1'},{label:'Pred(mg)',data:[28,28,28,28,28,28,28,28,28,19.5,19.5,19.5,19.5,null],borderColor:'#E861A4',borderDash:[3,3],tension:.3,pointRadius:1,yAxisID:'y1'}]},options:{responsive:true,plugins:{legend:{labels:{color:'#4E6488',font:{family:'JetBrains Mono',size:7}}}},scales:{x:{ticks:{color:'#4E6488',font:{size:6}},grid:{color:'#1A2440'}},y:{ticks:{color:'#FF9F43',font:{size:6}},grid:{color:'#1A2440'}},y1:{position:'right',ticks:{color:'#B67EFF',font:{size:6}},grid:{drawOnChartArea:false}}}}})},80);
+  if(k==='muscle')setTimeout(()=>{new Chart(document.getElementById('oMC'),{type:'bar',data:{labels:['Baseline\nPred 20mg','3m\nPred 28mg','6m\nPred 19.5mg'],datasets:[{label:'NSAA',data:[24,25,30],backgroundColor:['#4E6488','#FF9F43','#00E0B0'],borderRadius:4}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#4E6488',font:{size:7}},grid:{color:'#1A2440'}},y:{max:34,ticks:{color:'#4E6488',font:{size:7}},grid:{color:'#1A2440'}}}}})},80);
+}
+function swD(b,pId){const p=b.closest('.scr');p.querySelectorAll('.dtb').forEach(t=>{t.classList.remove('on')});p.querySelectorAll('.dp').forEach(d=>d.classList.remove('on'));b.classList.add('on');document.getElementById(pId).classList.add('on')}
+
+/* ═══ REGISTRY ═══ */
+function buildReg(){
+  document.getElementById('regList').innerHTML=patients.map(p=>{
+    const orgs=Object.entries(p.orgs).map(([k,v])=>{const o=OD.find(x=>x.k===k);const c=v>70?'var(--g)':v>50?'var(--o)':'var(--r)';return `<span class="rr-org" style="color:${c};background:${c.replace('var(','').replace(')','')+'10)'}">${o?.i||''} ${v}</span>`}).join('');
+    return `<div class="rr" onclick="selP(${p.id});nav('cmd')">
+      <div class="rr-id" style="background:${p.sc}10;color:${p.sc}">${p.id}</div>
+      <div class="rr-info"><div class="rr-nm">Patient ${p.id} <span class="badge" style="color:${p.sc};background:${p.sc.replace('var(','').replace(')','')+'10)'}">${p.st}</span></div>
+        <div class="rr-gen">${p.ex} · Age ${p.age} · GTT ${p.gtt} · Steroid: ${p.sterB}→${p.sterC}</div>
+        <div style="font-size:8px;color:var(--t3);margin-top:1px">Comorbidities: ${p.co} · Weight: ${p.wt} · ${p.gen}</div>
+      </div>
+      <div class="rr-orgs">${orgs||'<span style="font-size:7px;color:var(--t4)">Pending</span>'}</div>
+    </div>`}).join('')}
+
+/* ═══ LAB CATEGORIES ═══ */
+function buildLabs(){
+  document.getElementById('labCats').innerHTML=labCats.map((cat,ci)=>`<div class="lcat${ci===0?' open':''}" onclick="this.classList.toggle('open')">
+    <div class="lcat-h"><div class="lcat-nm">${cat.n}</div><div class="lcat-ct" style="color:${cat.c};background:${cat.c.replace('var(','').replace(')','')+'10)'}">${cat.labs.length} labs</div><div class="lcat-ar">▾</div></div>
+    <div class="lcat-b">${cat.labs.map(l=>`<div class="lr" onclick="event.stopPropagation();showLabDetail('${l.n}')">
+      <div class="lr-nm">${l.n}</div><div class="lr-ref">${l.ref}</div>
+      <div class="lr-tags">${l.orgs.map(o=>`<span class="lr-tag" style="color:var(--bl);background:var(--blb)">${o}</span>`).join('')}${l.dims.map(d=>`<span class="lr-tag" style="color:var(--p);background:var(--pb)">${d}</span>`).join('')}</div>
+      <div class="lr-st" style="color:${l.stc}">${l.st==='tracked'?'✓':l.st==='missing'?'❌':l.st==='never'?'❌ GTT':l.st}</div>
+    </div>`).join('')}</div>
+  </div>`).join('')}
+
+function showLabDetail(nm){
+  const d=document.getElementById('labDetail');d.style.display='block';
+  if(nm==='ALT'){
+    d.innerHTML=`<div class="ld"><div class="ld-h"><div class="ld-nm">🧪 ALT — Patient 100</div><span class="badge" style="color:var(--t3);background:var(--s1)">Ref: 7-56 U/L</span></div>
+    <div class="ld-grid"><div class="ld-kpi"><div class="ld-kpi-l">Baseline</div><div class="ld-kpi-v" style="color:var(--r)">616</div><div class="ld-kpi-s dn">11× ULN</div></div><div class="ld-kpi"><div class="ld-kpi-l">Current</div><div class="ld-kpi-v" style="color:var(--o)">145</div><div class="ld-kpi-s up">↓77%</div></div><div class="ld-kpi"><div class="ld-kpi-l">Peak</div><div class="ld-kpi-v" style="color:var(--r)">616</div><div class="ld-kpi-s fl">Pre-GTT</div></div><div class="ld-kpi"><div class="ld-kpi-l">Nadir</div><div class="ld-kpi-v" style="color:var(--g)">115</div><div class="ld-kpi-s fl">SL12</div></div><div class="ld-kpi"><div class="ld-kpi-l">Timepoints</div><div class="ld-kpi-v" style="color:var(--bl)">14</div><div class="ld-kpi-s fl">Weekly→Q</div></div></div>
+    <div class="cw" style="margin:0 0 6px"><div class="cw-t">ALT Trend + Steroid Dose + Upper Limit</div><canvas id="altDC" height="110"></canvas></div>
+    <div class="ld-obs"><div class="ld-obs-t">🤖 AI OBSERVATIONS</div><div class="ld-obs-b"><strong>1.</strong> Best recovery in cohort — crossed <200 by SL5 (avg: SL8-9).<br><strong>2.</strong> GGT normal throughout → immune-mediated, not cholestatic.<br><strong>3.</strong> SL9-10 rebound (138→215) correlates with steroid taper 28→19.5mg.<br><strong>4.</strong> Current 145 = residual CK muscle leakage (CK: 17,461→2,257).</div></div>
+    <div style="display:flex;gap:3px;margin-top:4px"><div style="padding:3px 6px;border-radius:3px;background:var(--ob);font-size:8px;color:var(--o)">⚠️ Rebound at SL9 during taper</div><div style="padding:3px 6px;border-radius:3px;background:var(--blb);font-size:8px;color:var(--bl)">ℹ️ AST>ALT inversion at SL11</div></div></div>`;
+    setTimeout(()=>{new Chart(document.getElementById('altDC'),{type:'line',data:{labels:['Pre','SL1','SL2','SL3','SL4','SL5','SL6','SL7','SL8','SL9','SL10','SL11','SL12','6m'],datasets:[{label:'ALT',data:[616,416,430,338,305,191,191,132,132,138,215,152,115,145],borderColor:'#FF9F43',backgroundColor:'#FF9F4308',tension:.3,pointRadius:2,fill:true},{label:'ULN(56)',data:Array(14).fill(56),borderColor:'#FF5C6C',borderDash:[3,3],pointRadius:0},{label:'Pred(mg)',data:[28,28,28,28,28,28,28,28,28,19.5,19.5,19.5,19.5,null],borderColor:'#E861A4',borderDash:[3,2],tension:.3,pointRadius:1,yAxisID:'y1'}]},options:{responsive:true,plugins:{legend:{labels:{color:'#4E6488',font:{family:'JetBrains Mono',size:7}}}},scales:{x:{ticks:{color:'#4E6488',font:{size:6}},grid:{color:'#1A2440'}},y:{ticks:{color:'#FF9F43',font:{size:6}},grid:{color:'#1A2440'}},y1:{position:'right',ticks:{color:'#E861A4',font:{size:6}},grid:{drawOnChartArea:false}}}}})},80);
+  } else {
+    d.innerHTML=`<div class="ld"><div class="ld-h"><div class="ld-nm">🧪 ${nm} — Patient 100</div></div><div style="padding:16px;text-align:center;color:var(--t3);font-size:10px">${nm} detail analytics — click ALT for full demo with baseline, trend, change, observations, anomalies</div></div>`;
+  }
+  d.scrollIntoView({behavior:'smooth'});
+}
+
+/* ═══ CHARTS ═══ */
+const co={responsive:true,plugins:{legend:{labels:{color:'#4E6488',font:{family:'JetBrains Mono',size:7}}}},scales:{x:{ticks:{color:'#4E6488',font:{size:6}},grid:{color:'#1A2440'}},y:{ticks:{color:'#4E6488',font:{size:6}},grid:{color:'#1A2440'}}}};
+function initCmd(){
+  const c1=document.getElementById('cLiver');if(Chart.getChart(c1))Chart.getChart(c1).destroy();
+  new Chart(c1,{type:'line',data:{labels:['Pre','SL1','SL3','SL5','SL7','SL9','SL11','6m'],datasets:[{label:'ALT',data:[616,416,338,191,132,138,152,145],borderColor:'#FF9F43',backgroundColor:'#FF9F4310',tension:.3,pointRadius:2,fill:true},{label:'Pred(mg)',data:[28,28,28,28,28,19.5,19.5,null],borderColor:'#E861A4',borderDash:[3,2],tension:.3,pointRadius:1,yAxisID:'y1'}]},options:{...co,scales:{...co.scales,y1:{position:'right',ticks:{color:'#E861A4',font:{size:6}},grid:{drawOnChartArea:false}}}}});
+  const c2=document.getElementById('cMotor');if(Chart.getChart(c2))Chart.getChart(c2).destroy();
+  new Chart(c2,{type:'bar',data:{labels:['Baseline','3m','6m'],datasets:[{label:'NSAA',data:[24,25,30],backgroundColor:['#4E6488','#FF9F43','#00E0B0'],borderRadius:4}]},options:{...co,scales:{...co.scales,y:{...co.scales.y,max:34}}}});
+}
+function initCross(){
+  const c=document.getElementById('cCohort');if(Chart.getChart(c))Chart.getChart(c).destroy();
+  new Chart(c,{type:'line',data:{labels:['Pre','SL1','SL3','SL5','SL7','SL9','SL12','6m'],datasets:[
+    {label:'P100',data:[616,416,338,191,132,138,115,145],borderColor:'#00E0B0',tension:.3,pointRadius:2},
+    {label:'P101',data:[604,414,471,409,805,313,null,426],borderColor:'#FF9F43',tension:.3,pointRadius:2},
+    {label:'P102',data:[254,463,351,420,1032,1455,950,null],borderColor:'#FF5C6C',tension:.3,pointRadius:2},
+    {label:'P103',data:[436,624,330,1241,1977,null,null,null],borderColor:'#E861A4',tension:.3,pointRadius:2},
+  ]},options:co});
+}
+
+/* ═══ PATIENT SELECT ═══ */
+function buildPD(){document.getElementById('pdd').innerHTML=patients.map(p=>`<div class="rr" onclick="selP(${p.id})" style="margin-bottom:2px"><div class="rr-id" style="background:${p.sc}10;color:${p.sc};width:28px;height:28px;font-size:9px">${p.id}</div><div class="rr-info"><div class="rr-nm" style="font-size:9px">Patient ${p.id}</div><div class="rr-gen" style="font-size:7px">${p.ex} · ${p.age}y</div></div></div>`).join('')}
+function togglePD(){const d=document.getElementById('pdd');d.style.display=d.style.display==='none'?'block':'none'}
+function selP(id){document.getElementById('cPid').textContent='P-'+id;const p=patients.find(x=>x.id===id);document.getElementById('cPnm').textContent=`Patient ${id} · ${p?.age||''}y`;document.getElementById('pdd').style.display='none'}
+document.addEventListener('click',e=>{if(!e.target.closest('.top-pt')&&!e.target.closest('#pdd'))document.getElementById('pdd').style.display='none'});
+
+/* ═══ CHAT ═══ */
+const cR={liver:'🫀 P100 Liver — 6 Dimensions:\n\n⚠️ SAFETY: ALT peaked 616 (AAV hepatotoxicity). GGT normal → not cholestatic.\n✅ RESPONSE: 616→145 (↓77%). Best recovery in cohort.\n💊 MEDS: Pred taper 28→19.5mg caused SL9 rebound. GGT stable confirms steroid-driven.\n🔮 RISK: GGT flat (6-11). No cholestatic warning. LOW risk.\n📉 PROGRESSION: Baseline elevation partly CK-driven (17,461).\n📋 PROTOCOL: 93% compliant.',
+cardiac:'❤️ Cohort Cardiac Safety:\nP100: Trop 79(SL12)→4. Resolved. B+\nP103: Trop 111. Most severe. C\nP101: Borderline (13). A\nNo TMA detected (PLT stable during spikes).',
+overdue:'📋 P100 Overdue:\n🔴 DEXA · 🔴 Vitamin D · 🔴 AAV DNA · 🔴 T-cell · 🔴 Anti-AAV Ab\n🟡 PFTs · 🟡 BNP · 🟡 HbA1C · 🟡 Lipids\nSchedule at next visit Mar 15.',
+missing:'🧪 Untracked Labs (22+ of 31):\n\nBone: VitD, Ca, PTH, CTX, Mg, ALP\nEndocrine: HbA1C, Insulin, Glucose, Testosterone, FSH, TSH/T4, Lipids\nRenal: Cystatin C eGFR, BUN, Urine studies\nCardiac: BNP\nMuscle: Lactic Acid\nHeme: B12\nLiver: Albumin, Total Protein, ALP\nGTT: AAV DNA, T-cell, Anti-AAV Ab, C3/C4, LDH',
+nsaa:'💪 NSAA: GTT vs Steroids?\n\nP100: 24→25(3m, Pred 28mg) → 30(6m, Pred 19.5mg)\n\n6-month gain (+5) happened while steroids DECREASED.\nIf steroid-driven → NSAA should drop when steroids taper.\nConclusion: Strong evidence for GTT driving the gain.',
+};
+function sC(text){const input=document.getElementById('cIn');const q=text||input.value;if(!q.trim())return;input.value='';document.getElementById('cSugg').style.display='none';const m=document.getElementById('cMsgs');m.innerHTML+=`<div class="cm u">${q}</div>`;m.innerHTML+=`<div class="cm a" id="typ"><span style="animation:pulse 1.5s infinite;color:var(--g)">Analyzing...</span></div>`;m.scrollTop=m.scrollHeight;
+setTimeout(()=>{const t=document.getElementById('typ');if(t)t.remove();const ql=q.toLowerCase();let r='I can analyze across all organs, dimensions, and labs.';if(ql.includes('liver'))r=cR.liver;else if(ql.includes('cardiac')||ql.includes('heart'))r=cR.cardiac;else if(ql.includes('overdue'))r=cR.overdue;else if(ql.includes('missing')||ql.includes('track'))r=cR.missing;else if(ql.includes('nsaa')||ql.includes('steroid'))r=cR.nsaa;m.innerHTML+=`<div class="cm a"><div class="cl">ADICARE AI</div>${r}</div>`;m.scrollTop=m.scrollHeight},1000)}
+
+/* INIT */
+buildOG();buildPD();setTimeout(initCmd,150);
+</script>
+</body>
+</html>

@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdiCare — Complete DMD Lab Analytics + GTT Safety Module</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#04070C;--s1:#0A0F19;--s2:#0E1525;--s3:#131C2E;--bd:#1A2440;--bh:#253356;--t1:#E4EAF2;--t2:#8FA2C0;--t3:#4E6488;--t4:#2E3E5A;--g:#00E0B0;--gb:#00E0B010;--gd:#00E0B040;--bl:#4A9EF5;--blb:#4A9EF510;--p:#B67EFF;--pb:#B67EFF10;--o:#FF9F43;--ob:#FF9F4310;--r:#FF5C6C;--rb:#FF5C6C10;--pk:#E861A4;--cy:#00D4E8;--cyb:#00D4E810;--yl:#E8D44D;--f:'Plus Jakarta Sans',sans-serif;--m:'JetBrains Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:var(--f);background:var(--bg);color:var(--t1);padding:20px;min-height:100vh}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--bd);border-radius:4px}
+.mx{max-width:1300px;margin:0 auto}
+.logo-r{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.logo{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#00E0B0,#4A9EF5);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff}
+h1{font-size:20px;font-weight:700;background:linear-gradient(135deg,#E2E8F0,#8B9AB5);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sub{font-size:11px;color:var(--t3);margin-bottom:20px;line-height:1.7;max-width:900px}
+.tabs{display:flex;gap:2px;margin-bottom:16px;background:var(--s1);padding:2px;border-radius:8px;border:1px solid var(--bd);width:fit-content;flex-wrap:wrap}
+.tab{padding:7px 14px;border-radius:6px;border:none;background:transparent;color:var(--t3);font-size:10px;font-weight:600;cursor:pointer;font-family:var(--f);transition:all .12s}
+.tab.on{background:var(--s3);color:var(--g)}
+.sec{display:none}.sec.on{display:block}
+.callout{padding:14px 16px;border-radius:9px;border:1px solid;margin-bottom:12px}
+.callout-t{font-size:12px;font-weight:700;margin-bottom:4px}
+.callout-b{font-size:10px;line-height:1.7}
+.card{background:var(--s2);border-radius:9px;border:1px solid var(--bd);padding:12px 14px;margin-bottom:8px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}}
+
+/* Category cards */
+.cat{background:var(--s2);border-radius:10px;border:1px solid var(--bd);overflow:hidden;margin-bottom:8px}
+.cat-h{padding:10px 14px;display:flex;align-items:center;gap:8px;cursor:pointer}
+.cat-h:hover{background:var(--s1)}
+.cat-ic{font-size:18px}.cat-nm{font-size:12px;font-weight:700;flex:1}
+.cat-ct{font-size:9px;font-family:var(--m);padding:2px 6px;border-radius:3px}
+.cat-ar{font-size:10px;color:var(--t4);transition:transform .2s}
+.cat.open .cat-ar{transform:rotate(180deg)}
+.cat-b{display:none;padding:0 14px 12px;border-top:1px solid var(--bd)}
+.cat.open .cat-b{display:block;padding-top:10px}
+
+/* Lab row */
+.lr{display:flex;gap:8px;padding:8px 10px;background:var(--s1);border-radius:6px;margin-bottom:4px;align-items:center;flex-wrap:wrap}
+.lr-nm{font-size:11px;font-weight:600;min-width:180px}
+.lr-ref{font-size:8px;font-family:var(--m);color:var(--t3);min-width:80px}
+.lr-org{display:flex;gap:2px;flex-wrap:wrap;flex:1}
+.lr-tag{font-size:7px;padding:1px 5px;border-radius:2px;font-family:var(--m);font-weight:500}
+.lr-dim{display:flex;gap:2px;flex-wrap:wrap}
+.lr-dtag{font-size:7px;padding:1px 5px;border-radius:2px;font-family:var(--m);font-weight:600}
+.lr-data{font-size:9px;color:var(--t2);margin-top:3px;width:100%;line-height:1.5}
+.lr-status{font-size:8px;font-weight:600;font-family:var(--m);min-width:70px;text-align:right}
+
+/* Lab detail card */
+.ld{background:var(--s2);border-radius:10px;border:1px solid var(--bd);padding:14px 16px;margin-bottom:8px}
+.ld-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+.ld-nm{font-size:14px;font-weight:700}
+.ld-ref{font-size:9px;font-family:var(--m);color:var(--t3);padding:3px 8px;background:var(--s1);border-radius:4px}
+.ld-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.ld-kpi{padding:8px 10px;background:var(--s1);border-radius:6px;text-align:center}
+.ld-kpi-l{font-size:8px;color:var(--t3);font-weight:600;letter-spacing:.3px;text-transform:uppercase;margin-bottom:2px}
+.ld-kpi-v{font-size:16px;font-weight:700;font-family:var(--m)}
+.ld-kpi-s{font-size:8px;margin-top:1px}
+.ld-obs{padding:8px 10px;background:var(--s1);border-radius:6px;border-left:3px solid var(--p);margin-top:6px}
+.ld-obs-t{font-size:9px;font-weight:700;color:var(--p);letter-spacing:.5px;margin-bottom:3px}
+.ld-obs-b{font-size:10px;color:var(--t2);line-height:1.6}
+
+/* Safety module */
+.sf-card{background:var(--s2);border-radius:10px;border:1px solid var(--bd);padding:14px 16px;margin-bottom:8px}
+.sf-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sf-ic{font-size:20px}.sf-nm{font-size:13px;font-weight:700}
+.sf-status{font-size:8px;padding:3px 8px;border-radius:4px;font-family:var(--m);font-weight:700;letter-spacing:.5px}
+.sf-checks{display:flex;flex-direction:column;gap:3px}
+.sf-ck{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:5px;font-size:10px}
+.sf-ck-nm{flex:1}.sf-ck-v{font-family:var(--m);font-size:10px;font-weight:600}
+.sf-ck-st{font-size:8px;font-family:var(--m);font-weight:600;min-width:50px;text-align:right}
+
+/* Heatmap */
+.hm{overflow-x:auto}.hm table{border-collapse:collapse;width:100%;font-size:9px;font-family:var(--m)}
+.hm th{padding:4px 5px;text-align:left;color:var(--t3);font-weight:500;white-space:nowrap;border-bottom:1px solid var(--bd);font-size:8px}
+.hm td{padding:3px 4px;border-bottom:1px solid var(--bd);text-align:center;white-space:nowrap}
+.hc{display:inline-block;padding:1px 5px;border-radius:2px;font-weight:600;min-width:34px;font-size:8px}
+.hn{background:#00E0B010;color:#00E0B0}.he{background:#FF9F4318;color:#FF9F43}.hh{background:#FF5C6C20;color:#FF5C6C}.hx{background:#FF5C6C38;color:#FF5C6C;font-weight:700}
+.hmiss{color:var(--t4);font-style:italic}
+.cw{background:var(--s2);border-radius:9px;border:1px solid var(--bd);padding:12px 14px;margin-bottom:8px}
+.cw-t{font-size:11px;font-weight:600;margin-bottom:6px}
+.footer{text-align:center;padding:16px 0 6px;font-size:9px;color:var(--t4)}
+</style>
+</head>
+<body>
+<div class="mx">
+
+<div class="logo-r"><div class="logo">A</div><span style="font-size:9px;font-weight:600;letter-spacing:2px;color:var(--t3)">COMPLETE LAB ANALYTICS</span></div>
+<h1>DMD Biomarker Categories + Individual Lab Analytics + GTT Safety Module</h1>
+<p class="sub">Addresses three gaps: <strong>(1)</strong> We're tracking 6 labs but the DMD panel has <strong>27+ biomarkers</strong> — all need analytics. <strong>(2)</strong> Each lab needs baseline, trends, what changed, observations, anomalies. <strong>(3)</strong> Gene Therapy Safety Module design for v3.</p>
+
+<div class="tabs">
+  <button class="tab on" onclick="showS('cats')">Biomarker Categories (27+ Labs)</button>
+  <button class="tab" onclick="showS('labview')">Individual Lab Analytics</button>
+  <button class="tab" onclick="showS('safety')">GTT Safety Module</button>
+  <button class="tab" onclick="showS('gap')">What's Missing Today</button>
+</div>
+
+<!-- ═══ TAB 1: BIOMARKER CATEGORIES ═══ -->
+<div class="sec on" id="sec-cats">
+
+<div class="callout" style="background:var(--s2);border-color:var(--g)">
+  <div class="callout-t" style="color:var(--g)">27 Biomarkers → 8 Clinical Categories → 10 Organs</div>
+  <div class="callout-b" style="color:var(--t2)">Every lab from the DMD panel mapped to its clinical category, which organ(s) it feeds, which dimension(s) it serves, and what data we currently have vs what's missing.</div>
+</div>
+
+<!-- Category 1: Liver/Hepatic -->
+<div class="cat open" onclick="this.classList.toggle('open')">
+  <div class="cat-h">
+    <div class="cat-ic">🫀</div>
+    <div class="cat-nm">Liver / Hepatic Panel</div>
+    <div class="cat-ct" style="color:var(--g);background:var(--gb)">8 BIOMARKERS</div>
+    <div class="cat-ct" style="color:var(--r);background:var(--rb)">GTT PRIMARY SAFETY</div>
+    <div class="cat-ar">▾</div>
+  </div>
+  <div class="cat-b">
+    <div class="lr"><div class="lr-nm">AST (Aspartate Aminotransferase)</div><div class="lr-ref">Ref: 10-40 U/L</div><div class="lr-org"><span class="lr-tag" style="color:var(--g);background:var(--gb)">🫀 Liver</span><span class="lr-tag" style="color:var(--p);background:var(--pb)">💪 Muscle</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--r);background:var(--rb)">Safety</span><span class="lr-dtag" style="color:var(--g);background:var(--gb)">Response</span><span class="lr-dtag" style="color:var(--bl);background:var(--blb)">Progression</span></div><div class="lr-status" style="color:var(--g)">✓ TRACKED</div><div class="lr-data"><strong>Current data:</strong> P100: 14 timepoints (583→118). P101: 18 timepoints. P102: 12 timepoints. P103: 7 timepoints. Weekly post-GTT → monthly → quarterly.</div></div>
+    <div class="lr"><div class="lr-nm">ALT (Alanine Aminotransferase)</div><div class="lr-ref">Ref: 7-56 U/L</div><div class="lr-org"><span class="lr-tag" style="color:var(--g);background:var(--gb)">🫀 Liver</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--r);background:var(--rb)">Safety</span><span class="lr-dtag" style="color:var(--g);background:var(--gb)">Response</span><span class="lr-dtag" style="color:var(--p);background:var(--pb)">Meds</span><span class="lr-dtag" style="color:var(--o);background:var(--ob)">Risk</span></div><div class="lr-status" style="color:var(--g)">✓ TRACKED</div><div class="lr-data"><strong>THE most important safety lab.</strong> 5 dimensions. P100: 616→145 (↓77%). P103: 436→1977 (↑354% — crisis).</div></div>
+    <div class="lr"><div class="lr-nm">GGT (Gamma Glutamyl Transferase)</div><div class="lr-ref">Ref: 0-30 U/L</div><div class="lr-org"><span class="lr-tag" style="color:var(--g);background:var(--gb)">🫀 Liver</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--bl);background:var(--blb)">Differentiator</span><span class="lr-dtag" style="color:var(--o);background:var(--ob)">Risk predict</span></div><div class="lr-status" style="color:var(--g)">✓ TRACKED</div><div class="lr-data"><strong>THE DIFFERENTIATOR.</strong> GGT normal + ALT high = muscle CK origin. GGT high + ALT high = true liver. P100: stayed 6-11 (good). P101: 6→47→63→65 (cholestatic).</div></div>
+    <div class="lr"><div class="lr-nm">Bilirubin (Total)</div><div class="lr-ref">Ref: 0.1-1.2 mg/dL</div><div class="lr-org"><span class="lr-tag" style="color:var(--g);background:var(--gb)">🫀 Liver</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--r);background:var(--rb)">Safety</span><span class="lr-dtag" style="color:var(--o);background:var(--ob)">Risk</span></div><div class="lr-status" style="color:var(--o)">PARTIAL</div><div class="lr-data">P102/P103 tracked. P103: 0.5→4.4→7.3 (critical — cholestatic liver failure). P100/P101: not in Observations table. <strong>Must add to all patients.</strong></div></div>
+    <div class="lr"><div class="lr-nm">ALP (Alkaline Phosphatase)</div><div class="lr-ref">Ref: 44-147 U/L (child higher)</div><div class="lr-org"><span class="lr-tag" style="color:var(--g);background:var(--gb)">🫀 Liver</span><span class="lr-tag" style="color:var(--o);background:var(--ob)">🦴 Bone</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--r);background:var(--rb)">Safety</span><span class="lr-dtag" style="color:var(--p);background:var(--pb)">Meds</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">Part of CMP panel. Dual organ: Liver cholestasis + Bone turnover. Elevated in growing children (normal). <strong>Should be in every CMP pull.</strong></div></div>
+    <div class="lr"><div class="lr-nm">Albumin</div><div class="lr-ref">Ref: 3.5-5.5 g/dL</div><div class="lr-org"><span class="lr-tag" style="color:var(--g);background:var(--gb)">🫀 Liver</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--bl);background:var(--blb)">Progression</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">Liver synthetic function. If albumin drops while ALT is elevated → liver is failing to produce proteins → CRITICAL safety signal. Part of CMP.</div></div>
+    <div class="lr"><div class="lr-nm">Total Protein</div><div class="lr-ref">Ref: 6-8.3 g/dL</div><div class="lr-org"><span class="lr-tag" style="color:var(--g);background:var(--gb)">🫀 Liver</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--bl);background:var(--blb)">Progression</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">Part of CMP. Nutritional status + liver synthetic capacity. Low protein + DMD = wasting concern.</div></div>
+    <div class="lr"><div class="lr-nm">PT / INR / PTT (Coagulation)</div><div class="lr-ref">PT: 11-13.5s · INR: 0.8-1.1</div><div class="lr-org"><span class="lr-tag" style="color:var(--g);background:var(--gb)">🫀 Liver</span><span class="lr-tag" style="color:var(--cy);background:var(--cyb)">🩸 Heme</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--r);background:var(--rb)">Safety</span></div><div class="lr-status" style="color:var(--o)">PARTIAL</div><div class="lr-data">P102/P103 tracked. P103: PT 13.6, INR 1.3 (elevated = liver coagulopathy). P100/P101: not tracked. <strong>Critical for severe hepatotoxicity.</strong></div></div>
+  </div>
+</div>
+
+<!-- Category 2: Cardiac -->
+<div class="cat" onclick="this.classList.toggle('open')">
+  <div class="cat-h">
+    <div class="cat-ic">❤️</div>
+    <div class="cat-nm">Cardiac Panel</div>
+    <div class="cat-ct" style="color:var(--r);background:var(--rb)">3 BIOMARKERS</div>
+    <div class="cat-ct" style="color:var(--r);background:var(--rb)">GTT MYOCARDITIS RISK</div>
+    <div class="cat-ar">▾</div>
+  </div>
+  <div class="cat-b">
+    <div class="lr"><div class="lr-nm">High Sensitivity Troponin / Troponin I</div><div class="lr-ref">Ref: 0-14 ng/L</div><div class="lr-org"><span class="lr-tag" style="color:var(--r);background:var(--rb)">❤️ Cardiac</span><span class="lr-tag" style="color:var(--cy);background:var(--cyb)">🛡 Immune</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--r);background:var(--rb)">Safety</span><span class="lr-dtag" style="color:var(--o);background:var(--ob)">Risk(TMA)</span><span class="lr-dtag" style="color:var(--g);background:var(--gb)">Response</span></div><div class="lr-status" style="color:var(--g)">✓ TRACKED</div><div class="lr-data">P100: 12→79(SL12)→4(6m). P103: 25→111→19. P102: 152(pre!)→5. Cross-organ TMA signal when combined with ↓PLT+↑LDH.</div></div>
+    <div class="lr"><div class="lr-nm">BNP (Brain Natriuretic Peptide)</div><div class="lr-ref">Ref: <100 pg/mL</div><div class="lr-org"><span class="lr-tag" style="color:var(--r);background:var(--rb)">❤️ Cardiac</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--bl);background:var(--blb)">Progression</span><span class="lr-dtag" style="color:var(--r);background:var(--rb)">Safety</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data"><strong>Heart failure marker.</strong> Rising BNP = ventricular stretch = cardiomyopathy worsening. In DMD Labs panel but NOT in current Excel. Must add.</div></div>
+    <div class="lr"><div class="lr-nm">CK (Creatine Kinase)</div><div class="lr-ref">Ref: 22-198 U/L (massively elevated in DMD)</div><div class="lr-org"><span class="lr-tag" style="color:var(--p);background:var(--pb)">💪 Muscle</span><span class="lr-tag" style="color:var(--r);background:var(--rb)">❤️ Cardiac</span><span class="lr-tag" style="color:var(--g);background:var(--gb)">🫀 Liver</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--bl);background:var(--blb)">Progression</span><span class="lr-dtag" style="color:var(--g);background:var(--gb)">Response</span><span class="lr-dtag" style="color:var(--r);background:var(--rb)">Safety</span></div><div class="lr-status" style="color:var(--o)">SPARSE</div><div class="lr-data">P100: Pre 17,461 → 6m 2,257 (↓87%). P101: Pre 33,219 → 23,733. P105: 43,225. <strong>Only 2-3 timepoints per patient. Need longitudinal tracking.</strong></div></div>
+  </div>
+</div>
+
+<!-- Category 3: Muscle -->
+<div class="cat" onclick="this.classList.toggle('open')">
+  <div class="cat-h">
+    <div class="cat-ic">💪</div>
+    <div class="cat-nm">Muscle / Neuromuscular Panel</div>
+    <div class="cat-ct" style="color:var(--p);background:var(--pb)">2 BIOMARKERS</div>
+    <div class="cat-ct" style="color:var(--g);background:var(--gb)">PRIMARY ENDPOINT</div>
+    <div class="cat-ar">▾</div>
+  </div>
+  <div class="cat-b">
+    <div class="lr"><div class="lr-nm">Creatine Kinase (CK)</div><div class="lr-ref">see Cardiac</div><div class="lr-org"><span class="lr-tag" style="color:var(--p);background:var(--pb)">💪 PRIMARY</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--bl);background:var(--blb)">DMD Paradox</span></div><div class="lr-status" style="color:var(--o)">SPARSE</div><div class="lr-data">CK drops as DMD progresses = LESS muscle to leak from. CK ↓ + NSAA ↑ = therapy response. CK ↓ + NSAA ↓ = disease progression. Context-dependent.</div></div>
+    <div class="lr"><div class="lr-nm">Lactic Acid</div><div class="lr-ref">Ref: 0.5-2.2 mmol/L</div><div class="lr-org"><span class="lr-tag" style="color:var(--p);background:var(--pb)">💪 Muscle</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--bl);background:var(--blb)">Progression</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">Muscle metabolic stress marker. Elevated = anaerobic metabolism from muscle dysfunction. In DMD panel but not in Excel.</div></div>
+  </div>
+</div>
+
+<!-- Category 4: Bone/Mineral -->
+<div class="cat" onclick="this.classList.toggle('open')">
+  <div class="cat-h">
+    <div class="cat-ic">🦴</div>
+    <div class="cat-nm">Bone / Mineral Metabolism Panel</div>
+    <div class="cat-ct" style="color:var(--o);background:var(--ob)">7 BIOMARKERS</div>
+    <div class="cat-ct" style="color:var(--p);background:var(--pb)">STEROID SIDE-EFFECT</div>
+    <div class="cat-ar">▾</div>
+  </div>
+  <div class="cat-b">
+    <div class="lr"><div class="lr-nm">Vitamin D 25-Hydroxy</div><div class="lr-ref">Ref: 30-100 ng/mL</div><div class="lr-org"><span class="lr-tag" style="color:var(--o);background:var(--ob)">🦴 Bone</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--p);background:var(--pb)">Meds</span><span class="lr-dtag" style="color:var(--o);background:var(--ob)">Risk</span><span class="lr-dtag" style="color:var(--cy);background:var(--cyb)">Protocol</span></div><div class="lr-status" style="color:var(--r)">❌ 1 VALUE ONLY</div><div class="lr-data">P101: Vit D 17 (DEFICIENT) on Dec 4. Started supplementation. <strong>P100: NEVER checked. P102/103/104/105: unknown.</strong> Critical gap.</div></div>
+    <div class="lr"><div class="lr-nm">Calcium (from CMP) + Ionized Calcium</div><div class="lr-ref">Ref: 8.5-10.5 / 4.5-5.3 mg/dL</div><div class="lr-org"><span class="lr-tag" style="color:var(--o);background:var(--ob)">🦴 Bone</span><span class="lr-tag" style="color:var(--r);background:var(--rb)">❤️ Cardiac</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--p);background:var(--pb)">Meds</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">Steroids deplete calcium. Low calcium + low Vit D = bone crisis. Ionized calcium is more accurate for active DMD patients.</div></div>
+    <div class="lr"><div class="lr-nm">Phosphorus</div><div class="lr-ref">Ref: 3.4-7.0 mg/dL (child)</div><div class="lr-org"><span class="lr-tag" style="color:var(--o);background:var(--ob)">🦴 Bone</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--p);background:var(--pb)">Meds</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">Phosphorus + Calcium balance critical for bone mineralization. Part of DMD panel.</div></div>
+    <div class="lr"><div class="lr-nm">Parathyroid Hormone (PTH)</div><div class="lr-ref">Ref: 15-65 pg/mL</div><div class="lr-org"><span class="lr-tag" style="color:var(--o);background:var(--ob)">🦴 Bone</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--o);background:var(--ob)">Risk predict</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">PTH rises when Vit D is low → pulls calcium from bones. Rising PTH = bone resorption accelerating. Early warning for fractures.</div></div>
+    <div class="lr"><div class="lr-nm">Collagen Type I C-Telopeptide (CTX)</div><div class="lr-ref">Ref: varies by age</div><div class="lr-org"><span class="lr-tag" style="color:var(--o);background:var(--ob)">🦴 Bone</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--o);background:var(--ob)">Risk predict</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">Direct bone resorption marker. CTX elevated = bones actively being broken down. Best predictor of fracture risk with VitD+PTH composite.</div></div>
+    <div class="lr"><div class="lr-nm">ALP (Alkaline Phosphatase)</div><div class="lr-ref">Ref: varies (bone fraction)</div><div class="lr-org"><span class="lr-tag" style="color:var(--o);background:var(--ob)">🦴 Bone</span><span class="lr-tag" style="color:var(--g);background:var(--gb)">🫀 Liver</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--bl);background:var(--blb)">Dual organ</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">Bone ALP isoform = bone formation activity. High in growing children (normal). Drop = decreased bone formation from steroids.</div></div>
+    <div class="lr"><div class="lr-nm">Magnesium</div><div class="lr-ref">Ref: 1.7-2.2 mg/dL</div><div class="lr-org"><span class="lr-tag" style="color:var(--o);background:var(--ob)">🦴 Bone</span><span class="lr-tag" style="color:var(--r);background:var(--rb)">❤️ Cardiac</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--p);background:var(--pb)">Meds</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">Low Mg → arrhythmia risk (cardiac) + bone weakness. Steroid-depleted. Must monitor.</div></div>
+  </div>
+</div>
+
+<!-- Category 5: Renal -->
+<div class="cat" onclick="this.classList.toggle('open')">
+  <div class="cat-h">
+    <div class="cat-ic">🫘</div>
+    <div class="cat-nm">Renal / Kidney Panel</div>
+    <div class="cat-ct" style="color:var(--bl);background:var(--blb)">4 BIOMARKERS</div>
+    <div class="cat-ct" style="color:var(--o);background:var(--ob)">DMD-SPECIFIC eGFR</div>
+    <div class="cat-ar">▾</div>
+  </div>
+  <div class="cat-b">
+    <div class="lr"><div class="lr-nm">Cystatin C with CKiD eGFR</div><div class="lr-ref">eGFR: >90 mL/min</div><div class="lr-org"><span class="lr-tag" style="color:var(--bl);background:var(--blb)">🫘 Renal</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--bl);background:var(--blb)">DMD-specific</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data"><strong>CRITICAL:</strong> Standard creatinine eGFR is UNRELIABLE in DMD — low muscle mass → falsely low creatinine → overestimates kidney function. Must use Cystatin C-based CKiD formula.</div></div>
+    <div class="lr"><div class="lr-nm">BUN + Creatinine (from CMP)</div><div class="lr-ref">BUN: 6-20 / Cr: 0.2-0.7 (child)</div><div class="lr-org"><span class="lr-tag" style="color:var(--bl);background:var(--blb)">🫘 Renal</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--p);background:var(--pb)">Meds</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">Part of CMP but not parsed from Excel. Creatinine falsely low in DMD (see Cystatin C note). BUN may be more useful.</div></div>
+    <div class="lr"><div class="lr-nm">Urine Calcium / Creatinine / Osmolality</div><div class="lr-ref">varies</div><div class="lr-org"><span class="lr-tag" style="color:var(--bl);background:var(--blb)">🫘 Renal</span><span class="lr-tag" style="color:var(--o);background:var(--ob)">🦴 Bone</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--p);background:var(--pb)">Meds</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">Urine calcium = renal calcium wasting from steroids. Urine osmolality = concentrating ability. Important for chronic steroid monitoring.</div></div>
+  </div>
+</div>
+
+<!-- Category 6: Endocrine/Metabolic -->
+<div class="cat" onclick="this.classList.toggle('open')">
+  <div class="cat-h">
+    <div class="cat-ic">🧪</div>
+    <div class="cat-nm">Endocrine / Metabolic Panel</div>
+    <div class="cat-ct" style="color:var(--p);background:var(--pb)">8 BIOMARKERS</div>
+    <div class="cat-ct" style="color:var(--p);background:var(--pb)">STEROID METABOLIC EFFECTS</div>
+    <div class="cat-ar">▾</div>
+  </div>
+  <div class="cat-b">
+    <div class="lr"><div class="lr-nm">HbA1C (Hemoglobin A1C)</div><div class="lr-ref">Ref: <5.7%</div><div class="lr-org"><span class="lr-tag" style="color:var(--p);background:var(--pb)">🧪 Endocrine</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--p);background:var(--pb)">Meds</span><span class="lr-dtag" style="color:var(--o);background:var(--ob)">Risk</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">Steroid-induced insulin resistance → pre-diabetes. 3-month glucose average. Must track q6m on chronic steroids.</div></div>
+    <div class="lr"><div class="lr-nm">Insulin (Fasting)</div><div class="lr-ref">Ref: 2-25 µIU/mL</div><div class="lr-org"><span class="lr-tag" style="color:var(--p);background:var(--pb)">🧪 Endocrine</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--p);background:var(--pb)">Meds</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">Rising insulin with normal glucose = insulin resistance developing. Early steroid metabolic signal.</div></div>
+    <div class="lr"><div class="lr-nm">Glucose (from CMP)</div><div class="lr-ref">Ref: 70-100 mg/dL</div><div class="lr-org"><span class="lr-tag" style="color:var(--p);background:var(--pb)">🧪 Endocrine</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--p);background:var(--pb)">Meds</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">Part of CMP but not parsed. Steroid-induced hyperglycemia. Track with insulin.</div></div>
+    <div class="lr"><div class="lr-nm">Testosterone</div><div class="lr-ref">Ref: age-dependent (prepubertal → pubertal)</div><div class="lr-org"><span class="lr-tag" style="color:var(--p);background:var(--pb)">🧪 Endocrine</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--p);background:var(--pb)">Meds</span><span class="lr-dtag" style="color:var(--o);background:var(--ob)">Risk</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">Steroids suppress puberty. Critical at ages 10-14. Low testosterone for age = delayed puberty intervention needed.</div></div>
+    <div class="lr"><div class="lr-nm">FSH (Follicle Stimulating Hormone)</div><div class="lr-ref">Ref: age-dependent</div><div class="lr-org"><span class="lr-tag" style="color:var(--p);background:var(--pb)">🧪 Endocrine</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--p);background:var(--pb)">Meds</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">Pubertal axis assessment with testosterone. Low FSH + low testosterone = central suppression from steroids.</div></div>
+    <div class="lr"><div class="lr-nm">TSH + T4 (Thyroid)</div><div class="lr-ref">TSH: 0.5-5.0 / T4: 0.8-1.8</div><div class="lr-org"><span class="lr-tag" style="color:var(--p);background:var(--pb)">🧪 Endocrine</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--p);background:var(--pb)">Meds</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">Thyroid function screen. Chronic steroids can suppress thyroid. Annual check.</div></div>
+    <div class="lr"><div class="lr-nm">Lipid Panel</div><div class="lr-ref">Total chol <200 / LDL <130 / HDL >40</div><div class="lr-org"><span class="lr-tag" style="color:var(--p);background:var(--pb)">🧪 Endocrine</span><span class="lr-tag" style="color:var(--r);background:var(--rb)">❤️ Cardiac</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--p);background:var(--pb)">Meds</span><span class="lr-dtag" style="color:var(--o);background:var(--ob)">Risk</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">Steroid dyslipidemia → long-term cardiovascular risk. Compounds with DMD cardiomyopathy. Annual.</div></div>
+  </div>
+</div>
+
+<!-- Category 7: Hematology -->
+<div class="cat" onclick="this.classList.toggle('open')">
+  <div class="cat-h">
+    <div class="cat-ic">🩸</div>
+    <div class="cat-nm">Hematology Panel</div>
+    <div class="cat-ct" style="color:var(--cy);background:var(--cyb)">3 BIOMARKERS</div>
+    <div class="cat-ar">▾</div>
+  </div>
+  <div class="cat-b">
+    <div class="lr"><div class="lr-nm">CBC (Complete Blood Count)</div><div class="lr-ref">WBC/Hgb/Hct/Plt</div><div class="lr-org"><span class="lr-tag" style="color:var(--cy);background:var(--cyb)">🩸 Heme</span><span class="lr-tag" style="color:var(--cy);background:var(--cyb)">🛡 Immune</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--o);background:var(--ob)">Risk(TMA)</span><span class="lr-dtag" style="color:var(--p);background:var(--pb)">Meds</span></div><div class="lr-status" style="color:var(--g)">✓ TRACKED</div><div class="lr-data">Currently tracked as CBC_Top/CBC_Bottom + Platelets separately. P101: PLT 682→787→819 (persistent thrombocytosis). P100: stable.</div></div>
+    <div class="lr"><div class="lr-nm">Vitamin B12</div><div class="lr-ref">Ref: 200-900 pg/mL</div><div class="lr-org"><span class="lr-tag" style="color:var(--cy);background:var(--cyb)">🩸 Heme</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--p);background:var(--pb)">Meds</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">Nutritional. Important for neurological function + red cell production. Annual.</div></div>
+  </div>
+</div>
+
+<!-- Category 8: GTT-Specific Immune (not in standard DMD panel) -->
+<div class="cat" onclick="this.classList.toggle('open')">
+  <div class="cat-h">
+    <div class="cat-ic">🛡</div>
+    <div class="cat-nm">Gene Therapy–Specific Immune Panel</div>
+    <div class="cat-ct" style="color:var(--r);background:var(--rb)">4+ BIOMARKERS</div>
+    <div class="cat-ct" style="color:var(--r);background:var(--rb)">GTT ONLY — NOT IN DMD LABS</div>
+    <div class="cat-ar">▾</div>
+  </div>
+  <div class="cat-b">
+    <div style="font-size:10px;color:var(--o);padding:6px 8px;background:var(--ob);border-radius:5px;margin-bottom:8px">⚠️ These are NOT in the standard DMD Labs panel. They're gene therapy–specific and must be added for GTT patients.</div>
+    <div class="lr"><div class="lr-nm">AAV Vector DNA (qPCR)</div><div class="lr-ref">Target: declining to undetectable</div><div class="lr-org"><span class="lr-tag" style="color:var(--cy);background:var(--cyb)">🛡 Immune</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--g);background:var(--gb)">Response</span><span class="lr-dtag" style="color:var(--r);background:var(--rb)">Safety</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">Measures viral vector DNA in blood. Should decline post-GTT. Persistent = ongoing immune stimulation risk.</div></div>
+    <div class="lr"><div class="lr-nm">T-cell Response (ELISPOT/IFN-γ)</div><div class="lr-ref">Target: negative</div><div class="lr-org"><span class="lr-tag" style="color:var(--cy);background:var(--cyb)">🛡 Immune</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--r);background:var(--rb)">Safety</span><span class="lr-dtag" style="color:var(--o);background:var(--ob)">Risk</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">Positive T-cell = immune system attacking transduced cells. Rising T-cell + rising ALT + dropping PLT = immune rejection cascade.</div></div>
+    <div class="lr"><div class="lr-nm">Anti-AAV Antibodies (Neutralizing Ab)</div><div class="lr-ref">Target: low/absent</div><div class="lr-org"><span class="lr-tag" style="color:var(--cy);background:var(--cyb)">🛡 Immune</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--r);background:var(--rb)">Safety</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">High-titer neutralizing antibodies = re-dosing becomes IMPOSSIBLE. Critical for long-term therapy planning.</div></div>
+    <div class="lr"><div class="lr-nm">Complement C3/C4 + LDH</div><div class="lr-ref">C3: 90-180 / C4: 10-40 mg/dL</div><div class="lr-org"><span class="lr-tag" style="color:var(--cy);background:var(--cyb)">🛡 Immune</span><span class="lr-tag" style="color:var(--r);background:var(--rb)">❤️ Cardiac</span><span class="lr-tag" style="color:var(--g);background:var(--gb)">🫀 Liver</span></div><div class="lr-dim"><span class="lr-dtag" style="color:var(--r);background:var(--rb)">TMA EMERGENCY</span></div><div class="lr-status" style="color:var(--r)">❌ NOT TRACKED</div><div class="lr-data">Low C3/C4 + high LDH = complement activation = TMA. Multi-organ emergency. Cross-organ signal with Troponin + PLT + ALT.</div></div>
+  </div>
+</div>
+
+<!-- Summary Stats -->
+<div style="margin-top:12px" class="g4">
+  <div class="card" style="border-left:3px solid var(--g);text-align:center"><div style="font-size:20px;font-weight:800;color:var(--g);font-family:var(--m)">6</div><div style="font-size:9px;color:var(--t3)">Currently tracked</div><div style="font-size:8px;color:var(--t2);margin-top:2px">AST, ALT, GGT, Troponin, CBC, CK</div></div>
+  <div class="card" style="border-left:3px solid var(--o);text-align:center"><div style="font-size:20px;font-weight:800;color:var(--o);font-family:var(--m)">3</div><div style="font-size:9px;color:var(--t3)">Partially tracked</div><div style="font-size:8px;color:var(--t2);margin-top:2px">Bilirubin, PT/INR, Vitamin D</div></div>
+  <div class="card" style="border-left:3px solid var(--r);text-align:center"><div style="font-size:20px;font-weight:800;color:var(--r);font-family:var(--m)">22+</div><div style="font-size:9px;color:var(--t3)">NOT tracked</div><div style="font-size:8px;color:var(--t2);margin-top:2px">BNP, HbA1C, VitD, PTH, CTX, Cystatin C, Lipids, FSH, Testosterone, LDH...</div></div>
+  <div class="card" style="border-left:3px solid var(--cy);text-align:center"><div style="font-size:20px;font-weight:800;color:var(--cy);font-family:var(--m)">4</div><div style="font-size:9px;color:var(--t3)">GTT-specific (new)</div><div style="font-size:8px;color:var(--t2);margin-top:2px">AAV DNA, T-cell, Anti-AAV Ab, Complement</div></div>
+</div>
+
+</div>
+
+<!-- ═══ TAB 2: INDIVIDUAL LAB ANALYTICS ═══ -->
+<div class="sec" id="sec-labview">
+
+<div class="callout" style="background:var(--s2);border-color:var(--g)">
+  <div class="callout-t" style="color:var(--g)">Every Lab Gets 5 Analytics: Baseline → Trend → Change → Observations → Anomalies</div>
+  <div class="callout-b" style="color:var(--t2)">This is the "drill into any lab" view. Click any biomarker from the heatmap or organ view → get this full analytics breakdown. Showing ALT, Troponin, and Platelets as examples.</div>
+</div>
+
+<!-- ALT Detail -->
+<div class="ld">
+  <div class="ld-h">
+    <div><div class="ld-nm">🧪 ALT (Alanine Aminotransferase) — Patient 100</div><div style="font-size:9px;color:var(--t3);margin-top:2px">🫀 Liver · 5 dimensions active · Weekly post-GTT</div></div>
+    <div class="ld-ref">Ref: 7-56 U/L</div>
+  </div>
+  <div class="ld-grid">
+    <div class="ld-kpi"><div class="ld-kpi-l">Baseline (Pre-GTT)</div><div class="ld-kpi-v" style="color:var(--r)">616</div><div class="ld-kpi-s" style="color:var(--r)">11× upper limit</div></div>
+    <div class="ld-kpi"><div class="ld-kpi-l">Current (6 Month)</div><div class="ld-kpi-v" style="color:var(--o)">145</div><div class="ld-kpi-s" style="color:var(--g)">↓ 77% from peak</div></div>
+    <div class="ld-kpi"><div class="ld-kpi-l">Peak Value</div><div class="ld-kpi-v" style="color:var(--r)">616</div><div class="ld-kpi-s fl">Pre-GTT (Aug 7)</div></div>
+    <div class="ld-kpi"><div class="ld-kpi-l">Nadir (Lowest)</div><div class="ld-kpi-v" style="color:var(--g)">115</div><div class="ld-kpi-s fl">SL12 (Nov 21)</div></div>
+  </div>
+  <div class="cw" style="margin:0 0 8px"><div class="cw-t">ALT Trend — 14 Timepoints (Aug 7 – Feb 9)</div><canvas id="altChart" height="120"></canvas></div>
+  <div class="g2">
+    <div>
+      <div style="font-size:9px;font-weight:700;letter-spacing:.5px;color:var(--t3);margin-bottom:4px">TREND ANALYSIS</div>
+      <div style="font-size:10px;color:var(--t2);line-height:1.6;padding:8px 10px;background:var(--s1);border-radius:5px">
+        <strong>Phase 1 (Pre→SL4):</strong> Declining from 616→305 (↓50%). Good initial response to steroids.<br>
+        <strong>Phase 2 (SL5→SL8):</strong> Plateau at 132-191. Stabilization zone.<br>
+        <strong>Phase 3 (SL9→SL10):</strong> Rebound spike 138→215. Coincides with prednisone taper 28→19.5mg.<br>
+        <strong>Phase 4 (SL11→6m):</strong> Settling at 115-145 range. New baseline established.
+      </div>
+    </div>
+    <div>
+      <div style="font-size:9px;font-weight:700;letter-spacing:.5px;color:var(--t3);margin-bottom:4px">WHAT CHANGED</div>
+      <div style="display:flex;flex-direction:column;gap:3px">
+        <div style="padding:5px 8px;background:var(--gb);border-radius:4px;font-size:10px;display:flex;gap:6px"><span style="color:var(--g)">▼ 77%</span> Peak to current (616→145)</div>
+        <div style="padding:5px 8px;background:var(--ob);border-radius:4px;font-size:10px;display:flex;gap:6px"><span style="color:var(--o)">▲ 56%</span> SL8→SL10 rebound (138→215)</div>
+        <div style="padding:5px 8px;background:var(--blb);border-radius:4px;font-size:10px;display:flex;gap:6px"><span style="color:var(--bl)">○ steroid</span> Prednisone 28→19.5mg at SL9</div>
+        <div style="padding:5px 8px;background:var(--blb);border-radius:4px;font-size:10px;display:flex;gap:6px"><span style="color:var(--bl)">○ switch</span> Vamorolone 3/15/24</div>
+      </div>
+    </div>
+  </div>
+  <div class="ld-obs">
+    <div class="ld-obs-t">🤖 AI OBSERVATIONS</div>
+    <div class="ld-obs-b">
+      <strong>1.</strong> ALT recovery slope is best-in-cohort. P100 crossed below 200 by SL5 (week 5) — average for cohort is week 8-9.<br>
+      <strong>2.</strong> GGT stayed normal (6-11) throughout → confirms ALT elevation was immune-mediated hepatotoxicity, NOT cholestatic. Good prognostic sign.<br>
+      <strong>3.</strong> Rebound at SL9-10 correlates with steroid taper (28→19.5mg). Likely steroid-withdrawal effect, not disease recurrence. GGT unchanged confirms this.<br>
+      <strong>4.</strong> Current 145 is still 2.6× upper limit. Likely reflects residual CK-driven muscle leakage (not liver). CK dropped 17,461→2,257 supports this.
+    </div>
+  </div>
+  <div style="margin-top:6px;font-size:9px;font-weight:700;letter-spacing:.5px;color:var(--t3)">ANOMALIES DETECTED</div>
+  <div style="display:flex;gap:4px;margin-top:3px;flex-wrap:wrap">
+    <div style="padding:4px 8px;border-radius:4px;background:var(--ob);font-size:9px;color:var(--o)">⚠️ Rebound at SL9-10 during steroid taper</div>
+    <div style="padding:4px 8px;border-radius:4px;background:var(--blb);font-size:9px;color:var(--bl)">ℹ️ AST>ALT inversion at SL11 (178 vs 152) — unusual, typically ALT>AST in hepatotoxicity</div>
+  </div>
+</div>
+
+<!-- Troponin Detail -->
+<div class="ld">
+  <div class="ld-h">
+    <div><div class="ld-nm">🧪 Troponin I — Patient 100</div><div style="font-size:9px;color:var(--t3);margin-top:2px">❤️ Cardiac · GTT myocarditis risk</div></div>
+    <div class="ld-ref">Ref: 0-14 ng/L</div>
+  </div>
+  <div class="ld-grid">
+    <div class="ld-kpi"><div class="ld-kpi-l">Baseline</div><div class="ld-kpi-v" style="color:var(--o)">12</div><div class="ld-kpi-s fl">Borderline normal</div></div>
+    <div class="ld-kpi"><div class="ld-kpi-l">Current</div><div class="ld-kpi-v" style="color:var(--g)">4</div><div class="ld-kpi-s up">Normal</div></div>
+    <div class="ld-kpi"><div class="ld-kpi-l">Peak</div><div class="ld-kpi-v" style="color:var(--r)">79</div><div class="ld-kpi-s dn">SL12 — 5.6× ULN</div></div>
+    <div class="ld-kpi"><div class="ld-kpi-l">Resolution</div><div class="ld-kpi-v" style="color:var(--g)">✓</div><div class="ld-kpi-s up">79→4 in 11 weeks</div></div>
+  </div>
+  <div class="ld-obs">
+    <div class="ld-obs-t">🤖 AI OBSERVATIONS</div>
+    <div class="ld-obs-b">
+      <strong>1. DELAYED SPIKE:</strong> Troponin was normal (4-7) for weeks SL1-SL11, then spiked to 79 at SL12 — an 11× jump. Delayed myocarditis (week 12) is atypical; most AAV myocarditis occurs weeks 2-6.<br>
+      <strong>2. ISOLATED CARDIAC:</strong> Platelets were stable (386) during troponin spike → rules out TMA (would show ↓PLT + ↑Troponin together). This was isolated myocarditis, not systemic complement activation.<br>
+      <strong>3. RAPID RESOLUTION:</strong> 79→4 by 6 months = complete recovery. No residual cardiac damage detected.<br>
+      <strong>4. SL11 MISSING DATA:</strong> Troponin was NOT recorded at SL11 — gap in monitoring. The spike may have started earlier.
+    </div>
+  </div>
+  <div style="display:flex;gap:4px;margin-top:6px;flex-wrap:wrap">
+    <div style="padding:4px 8px;border-radius:4px;background:var(--rb);font-size:9px;color:var(--r)">🔴 ANOMALY: Delayed troponin spike at SL12 (79 ng/L, 5.6× ULN)</div>
+    <div style="padding:4px 8px;border-radius:4px;background:var(--ob);font-size:9px;color:var(--o)">⚠️ Missing SL11 value — monitoring gap during critical window</div>
+  </div>
+</div>
+
+<!-- Platelets Detail -->
+<div class="ld">
+  <div class="ld-h">
+    <div><div class="ld-nm">🧪 Platelets — Patient 101</div><div style="font-size:9px;color:var(--t3);margin-top:2px">🩸 Hematology · Cross-organ TMA signal</div></div>
+    <div class="ld-ref">Ref: 150-400 K/µL</div>
+  </div>
+  <div class="ld-grid">
+    <div class="ld-kpi"><div class="ld-kpi-l">Baseline</div><div class="ld-kpi-v" style="color:var(--r)">682</div><div class="ld-kpi-s dn">1.7× upper limit</div></div>
+    <div class="ld-kpi"><div class="ld-kpi-l">Peak</div><div class="ld-kpi-v" style="color:var(--r)">819</div><div class="ld-kpi-s dn">2× upper limit</div></div>
+    <div class="ld-kpi"><div class="ld-kpi-l">Latest</div><div class="ld-kpi-v" style="color:var(--r)">754</div><div class="ld-kpi-s dn">Persistently elevated</div></div>
+    <div class="ld-kpi"><div class="ld-kpi-l">Pattern</div><div class="ld-kpi-v" style="color:var(--o)">↔</div><div class="ld-kpi-s fl">Chronic thrombocytosis</div></div>
+  </div>
+  <div class="ld-obs">
+    <div class="ld-obs-t">🤖 AI OBSERVATIONS</div>
+    <div class="ld-obs-b">
+      <strong>1. NOT TMA:</strong> In TMA, platelets DROP suddenly (consumption). P101's platelets are PERSISTENTLY ELEVATED (682-819 range) = chronic reactive thrombocytosis from inflammation, NOT complement activation.<br>
+      <strong>2. IRON ANEMIA CONNECTION:</strong> P101 has documented iron anemia (started Ferrous Sulfate Nov 8). Iron deficiency → reactive thrombocytosis. The high platelets may resolve when iron is replenished.<br>
+      <strong>3. CONTRAST WITH P100:</strong> P100 platelets stayed 275-450 (mostly normal). P101's baseline 682 was already elevated before GTT → this is a patient-specific pattern, not gene therapy effect.
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- ═══ TAB 3: GTT SAFETY MODULE ═══ -->
+<div class="sec" id="sec-safety">
+
+<div class="callout" style="background:linear-gradient(135deg,var(--rb),var(--ob));border-color:#FF5C6C25">
+  <div class="callout-t" style="color:var(--r)">Gene Therapy Safety Module — Proposed for v3</div>
+  <div class="callout-b" style="color:var(--t2)">A dedicated GTT safety monitoring dashboard. Not replacing organ views — this is a <strong>cross-organ safety lens</strong> that monitors the 5 known gene therapy adverse event patterns in real-time.</div>
+</div>
+
+<!-- Safety Check 1: Hepatotoxicity -->
+<div class="sf-card" style="border-left:3px solid var(--r)">
+  <div class="sf-h">
+    <div class="sf-ic">🫀</div>
+    <div class="sf-nm">Hepatotoxicity Monitor</div>
+    <div class="sf-status" style="color:var(--g);background:var(--gb)">RESOLVED — P100</div>
+  </div>
+  <div class="sf-checks">
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">ALT Level</div><div class="sf-ck-v" style="color:var(--o)">145 U/L</div><div class="sf-ck-st" style="color:var(--o)">2.6× ULN</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">ALT Trend</div><div class="sf-ck-v" style="color:var(--g)">↓ declining</div><div class="sf-ck-st" style="color:var(--g)">GOOD</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">GGT (Cholestatic?)</div><div class="sf-ck-v" style="color:var(--g)">9 U/L</div><div class="sf-ck-st" style="color:var(--g)">NORMAL</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">Bilirubin</div><div class="sf-ck-v" style="color:var(--t3)">— not tracked</div><div class="sf-ck-st" style="color:var(--r)">GAP</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">Albumin</div><div class="sf-ck-v" style="color:var(--t3)">— not tracked</div><div class="sf-ck-st" style="color:var(--r)">GAP</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">PT/INR</div><div class="sf-ck-v" style="color:var(--t3)">— not tracked</div><div class="sf-ck-st" style="color:var(--r)">GAP</div></div>
+  </div>
+  <div style="margin-top:8px;font-size:9px;color:var(--t2);padding:6px 8px;background:var(--s1);border-radius:5px;line-height:1.5">
+    <strong style="color:var(--g)">Assessment:</strong> ALT recovering well (616→145). GGT normal rules out cholestasis. <strong style="color:var(--r)">However:</strong> Bilirubin, Albumin, PT/INR not tracked — if ALT had stayed >500, we wouldn't have had complete liver function picture. Recommend adding all CMP components + PT/INR to weekly safety labs.
+  </div>
+</div>
+
+<!-- Safety Check 2: Myocarditis -->
+<div class="sf-card" style="border-left:3px solid var(--o)">
+  <div class="sf-h">
+    <div class="sf-ic">❤️</div>
+    <div class="sf-nm">Myocarditis Monitor</div>
+    <div class="sf-status" style="color:var(--g);background:var(--gb)">RESOLVED — P100</div>
+  </div>
+  <div class="sf-checks">
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">Troponin</div><div class="sf-ck-v" style="color:var(--g)">4 ng/L</div><div class="sf-ck-st" style="color:var(--g)">NORMAL</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">Peak Troponin</div><div class="sf-ck-v" style="color:var(--o)">79 (SL12)</div><div class="sf-ck-st" style="color:var(--g)">RESOLVED</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">BNP</div><div class="sf-ck-v" style="color:var(--t3)">— not tracked</div><div class="sf-ck-st" style="color:var(--r)">GAP</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">ECG</div><div class="sf-ck-v" style="color:var(--t3)">— not recorded</div><div class="sf-ck-st" style="color:var(--r)">GAP</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">Echo LVEF</div><div class="sf-ck-v" style="color:var(--t3)">— not recorded</div><div class="sf-ck-st" style="color:var(--r)">GAP</div></div>
+  </div>
+</div>
+
+<!-- Safety Check 3: TMA -->
+<div class="sf-card" style="border-left:3px solid var(--cy)">
+  <div class="sf-h">
+    <div class="sf-ic">🛡</div>
+    <div class="sf-nm">Complement TMA Monitor (Multi-Organ)</div>
+    <div class="sf-status" style="color:var(--g);background:var(--gb)">NOT DETECTED — P100</div>
+  </div>
+  <div class="sf-checks">
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">Troponin (↑ in TMA)</div><div class="sf-ck-v" style="color:var(--g)">4</div><div class="sf-ck-st" style="color:var(--g)">NORMAL</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">Platelets (↓ in TMA)</div><div class="sf-ck-v" style="color:var(--g)">275K</div><div class="sf-ck-st" style="color:var(--g)">NORMAL</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">LDH (↑ in TMA)</div><div class="sf-ck-v" style="color:var(--t3)">— not tracked</div><div class="sf-ck-st" style="color:var(--r)">GAP</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">Haptoglobin (↓ in TMA)</div><div class="sf-ck-v" style="color:var(--t3)">— not tracked</div><div class="sf-ck-st" style="color:var(--r)">GAP</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">Complement C3/C4</div><div class="sf-ck-v" style="color:var(--t3)">— not tracked</div><div class="sf-ck-st" style="color:var(--r)">GAP</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">ALT (↑ in TMA)</div><div class="sf-ck-v" style="color:var(--o)">145</div><div class="sf-ck-st" style="color:var(--o)">ELEVATED</div></div>
+  </div>
+  <div style="margin-top:8px;font-size:9px;color:var(--t2);padding:6px 8px;background:var(--s1);border-radius:5px;line-height:1.5">
+    <strong style="color:var(--cy)">TMA Pattern Check:</strong> Requires ALL of: ↑Troponin + ↓Platelets + ↑LDH + ↑ALT + ↓C3/C4. P100 had troponin spike (79) but platelets remained stable (386) → <strong>rules out TMA</strong>. However, LDH and complement were never measured — incomplete picture.
+  </div>
+</div>
+
+<!-- Safety Check 4: Immune Rejection -->
+<div class="sf-card" style="border-left:3px solid var(--p)">
+  <div class="sf-h">
+    <div class="sf-ic">🔬</div>
+    <div class="sf-nm">Immune Rejection Monitor</div>
+    <div class="sf-status" style="color:var(--r);background:var(--rb)">UNKNOWN — DATA GAPS</div>
+  </div>
+  <div class="sf-checks">
+    <div class="sf-ck" style="background:var(--rb)"><div class="sf-ck-nm">AAV Vector DNA</div><div class="sf-ck-v" style="color:var(--t3)">— never tested</div><div class="sf-ck-st" style="color:var(--r)">❌</div></div>
+    <div class="sf-ck" style="background:var(--rb)"><div class="sf-ck-nm">T-cell Response</div><div class="sf-ck-v" style="color:var(--t3)">— never tested</div><div class="sf-ck-st" style="color:var(--r)">❌</div></div>
+    <div class="sf-ck" style="background:var(--rb)"><div class="sf-ck-nm">Anti-AAV Antibodies</div><div class="sf-ck-v" style="color:var(--t3)">— never tested</div><div class="sf-ck-st" style="color:var(--r)">❌</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">Steroid Immunosuppression</div><div class="sf-ck-v" style="color:var(--g)">Pred 19.5mg→Vamo</div><div class="sf-ck-st" style="color:var(--g)">ACTIVE</div></div>
+  </div>
+</div>
+
+<!-- Safety Check 5: Steroid Toxicity -->
+<div class="sf-card" style="border-left:3px solid var(--p)">
+  <div class="sf-h">
+    <div class="sf-ic">💊</div>
+    <div class="sf-nm">Steroid Toxicity Monitor (Co-Therapy)</div>
+    <div class="sf-status" style="color:var(--o);background:var(--ob)">INCOMPLETE DATA — P100</div>
+  </div>
+  <div class="sf-checks">
+    <div class="sf-ck" style="background:var(--ob)"><div class="sf-ck-nm">Bone (DEXA)</div><div class="sf-ck-v" style="color:var(--r)">Low density flagged</div><div class="sf-ck-st" style="color:var(--r)">OVERDUE</div></div>
+    <div class="sf-ck" style="background:var(--rb)"><div class="sf-ck-nm">Vitamin D</div><div class="sf-ck-v" style="color:var(--t3)">— never tested</div><div class="sf-ck-st" style="color:var(--r)">❌</div></div>
+    <div class="sf-ck" style="background:var(--rb)"><div class="sf-ck-nm">HbA1C (diabetes risk)</div><div class="sf-ck-v" style="color:var(--t3)">— never tested</div><div class="sf-ck-st" style="color:var(--r)">❌</div></div>
+    <div class="sf-ck" style="background:var(--rb)"><div class="sf-ck-nm">Testosterone (puberty)</div><div class="sf-ck-v" style="color:var(--t3)">— age 8, future concern</div><div class="sf-ck-st" style="color:var(--t3)">WATCH</div></div>
+    <div class="sf-ck" style="background:var(--rb)"><div class="sf-ck-nm">Lipid Panel</div><div class="sf-ck-v" style="color:var(--t3)">— never tested</div><div class="sf-ck-st" style="color:var(--r)">❌</div></div>
+    <div class="sf-ck" style="background:var(--gb)"><div class="sf-ck-nm">Steroid Switch</div><div class="sf-ck-v" style="color:var(--g)">Vamorolone 3/15/24</div><div class="sf-ck-st" style="color:var(--g)">✓ DONE</div></div>
+  </div>
+</div>
+
+</div>
+
+<!-- ═══ TAB 4: WHAT'S MISSING ═══ -->
+<div class="sec" id="sec-gap">
+
+<div class="callout" style="background:var(--rb);border-color:var(--r)">
+  <div class="callout-t" style="color:var(--r)">The Gap: Current Prototype vs Complete Clinical Intelligence</div>
+  <div class="callout-b" style="color:var(--t2)">What the prototype shows today vs what it needs for real clinical use.</div>
+</div>
+
+<div class="g2">
+  <div>
+    <div style="font-size:11px;font-weight:700;color:var(--r);margin-bottom:6px">❌ CURRENT PROTOTYPE (v1-v3)</div>
+    <div class="card" style="border-left:3px solid var(--r)"><div style="font-size:10px;line-height:1.7;color:var(--t2)">
+      <strong>6 biomarkers tracked:</strong> AST, ALT, GGT, Troponin, Platelets, CK<br><br>
+      <strong>Analytics shown:</strong> Heatmap with color coding across timepoints<br><br>
+      <strong>Missing for each lab:</strong><br>
+      — No baseline comparison panel<br>
+      — No trend phase analysis<br>
+      — No "what changed" with medication correlation<br>
+      — No AI observation layer<br>
+      — No anomaly detection with clinical context<br>
+      — No drill-into-individual-lab view<br><br>
+      <strong>Missing biomarkers:</strong> 22+ labs from DMD panel not displayed (BNP, HbA1C, Vit D, PTH, CTX, Cystatin C, Insulin, Testosterone, FSH, TSH, Lipids, Lactic Acid, Albumin, ALP, Magnesium, B12, urine studies...)<br><br>
+      <strong>No GTT safety module:</strong> No structured hepatotoxicity / myocarditis / TMA / immune rejection checklist<br><br>
+      <strong>No steroid dose overlay:</strong> Lab trends shown WITHOUT steroid dose correlation
+    </div></div>
+  </div>
+  <div>
+    <div style="font-size:11px;font-weight:700;color:var(--g);margin-bottom:6px">✅ WHAT v4 SHOULD HAVE</div>
+    <div class="card" style="border-left:3px solid var(--g)"><div style="font-size:10px;line-height:1.7;color:var(--t2)">
+      <strong>All 27+ biomarkers</strong> organized by 8 clinical categories<br><br>
+      <strong>For EACH lab, 5 analytics:</strong><br>
+      1️⃣ <strong>Baseline:</strong> Pre-GTT value, reference range, % above/below normal<br>
+      2️⃣ <strong>Trend:</strong> Phase analysis with chart (improving / plateau / rebound / new baseline)<br>
+      3️⃣ <strong>What Changed:</strong> Delta from peak, medication changes at each inflection point<br>
+      4️⃣ <strong>AI Observations:</strong> Contextual clinical intelligence (is this muscle origin? steroid effect? GTT toxicity?)<br>
+      5️⃣ <strong>Anomalies:</strong> Statistical outliers with clinical context and severity<br><br>
+      <strong>GTT Safety Module:</strong><br>
+      — Hepatotoxicity checklist (ALT + GGT + Bili + Albumin + PT/INR)<br>
+      — Myocarditis checklist (Troponin + BNP + ECG + Echo)<br>
+      — TMA checklist (Troponin + PLT + LDH + C3/C4 + Haptoglobin)<br>
+      — Immune rejection (AAV DNA + T-cell + Anti-AAV Ab)<br>
+      — Steroid toxicity (DEXA + VitD + HbA1C + Lipids + Growth)<br><br>
+      <strong>Steroid dose overlay</strong> on every lab chart<br><br>
+      <strong>Cross-lab correlation</strong> (ALT rising + GGT stable = safe; ALT rising + GGT rising = danger)
+    </div></div>
+  </div>
+</div>
+
+</div>
+
+<div class="footer">AdiCare — AdiLabs Precision Medicine Intelligence • DMD Lab Analytics + GTT Safety Module Design v1.0</div>
+</div>
+
+<script>
+function showS(id){document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));document.getElementById('sec-'+id).classList.add('on');event.target.classList.add('on');
+if(id==='labview')setTimeout(initALT,100)}
+function initALT(){
+  const c=document.getElementById('altChart');if(!c)return;if(Chart.getChart(c))Chart.getChart(c).destroy();
+  new Chart(c,{type:'line',data:{labels:['Aug 7\n(Pre)','Aug 21\n(SL1)','Aug 28\n(SL2)','Sep 5\n(SL3)','Sep 11\n(SL4)','Sep 18\n(SL5)','Sep 25\n(SL6)','Oct 2\n(SL7)','Oct 9\n(SL8)','Oct 23\n(SL9)','Nov 6\n(SL10)','Nov 13\n(SL11)','Nov 21\n(SL12)','Feb 9\n(6m)'],datasets:[
+    {label:'ALT',data:[616,416,430,338,305,191,191,132,132,138,215,152,115,145],borderColor:'#FF9F43',backgroundColor:'#FF9F4310',tension:.3,pointRadius:3,fill:true},
+    {label:'Upper Limit (56)',data:Array(14).fill(56),borderColor:'#FF5C6C',borderDash:[4,4],pointRadius:0},
+    {label:'Pred (mg)',data:[28,28,28,28,28,28,28,28,28,19.5,19.5,19.5,19.5,null],borderColor:'#E861A4',borderDash:[3,3],tension:.3,pointRadius:1,yAxisID:'y1'}
+  ]},options:{responsive:true,plugins:{legend:{labels:{color:'#4E6488',font:{family:'JetBrains Mono',size:8}}}},scales:{x:{ticks:{color:'#4E6488',font:{size:7},maxRotation:45},grid:{color:'#1A2440'}},y:{ticks:{color:'#FF9F43',font:{size:7}},grid:{color:'#1A2440'},title:{display:true,text:'ALT (U/L)',color:'#FF9F43',font:{size:8}}},y1:{position:'right',ticks:{color:'#E861A4',font:{size:7}},grid:{drawOnChartArea:false},title:{display:true,text:'Prednisone (mg)',color:'#E861A4',font:{size:8}}}}}});
+}
+</script>
+</body>
+</html>

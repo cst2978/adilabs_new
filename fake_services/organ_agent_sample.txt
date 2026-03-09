@@ -1,0 +1,156 @@
+================================================================================
+MICROSERVICE: Organ Intelligence Agent
+ENDPOINT:     POST /api/agents/organ-analysis
+PURPOSE:      Per-organ AI agent that synthesizes biomarker data, trend history,
+              and cohort position into a structured clinical narrative.
+              One agent per organ (8 total). Tuned to DMD care guidelines.
+FUTURE PLAN:  Powered by Claude claude-opus-4-6 with RAG over care guidelines.
+              Input will include real-time Snowflake data + cohort z-scores.
+================================================================================
+
+
+── SAMPLE REQUEST — MUSCLE AGENT ───────────────────────────────────────────────
+
+POST /api/agents/organ-analysis
+Content-Type: application/json
+Authorization: Bearer <jwt>
+
+{
+  "patient_id": 7,
+  "organ": "muscle",
+  "is_gt": true,
+  "biomarkers": {
+    "CK":          { "current": 1850, "baseline": 4200, "unit": "U/L",    "trend": "down" },
+    "AST":         { "current": 44,   "baseline": 98,   "unit": "U/L",    "trend": "down" },
+    "ALT":         { "current": 31,   "baseline": 68,   "unit": "U/L",    "trend": "down" },
+    "GGT":         { "current": 18,   "baseline": 19,   "unit": "U/L",    "trend": "stable" },
+    "Lactic Acid": { "current": 1.4,  "baseline": 1.5,  "unit": "mmol/L", "trend": "stable" }
+  },
+  "motor": {
+    "nsaa":   { "current": 24, "baseline": 17, "change": 7  },
+    "sixmwt": { "current": 340, "baseline": 280, "change": 60 },
+    "gowers": { "current": 5.2, "baseline": 8.1, "change": -2.9 }
+  },
+  "cohort_position": {
+    "CK_percentile":   42,
+    "NSAA_percentile": 78,
+    "overall":         "below_median"
+  },
+  "gt_week": 56,
+  "steroid_regimen": "Deflazacort"
+}
+
+
+── SAMPLE RESPONSE — MUSCLE AGENT ─────────────────────────────────────────────
+
+HTTP 200 OK
+
+{
+  "patient_id": 7,
+  "organ": "muscle",
+  "generated_at": "2026-02-12T09:15:01Z",
+  "confidence": 0.87,
+  "analysis": {
+    "summary": "Patient is showing a clear and sustained positive response to gene therapy at Week 56. CK has declined 56% from baseline (4,200 → 1,850 U/L), and NSAA has improved by 7 points — both are strong indicators of functional muscle membrane recovery. The trajectory is on track with expected Elevidys / SRP-9001 response curves published in Phase 3 data.",
+
+    "cohort_standing": "Within the GT cohort (n=25), this patient ranks in the 78th percentile for NSAA improvement — above cohort median. CK is at the 42nd percentile, meaning 58% of GT patients have lower CK, but this patient's rate of decline (−56% from baseline) is in the top quartile for speed of response. The patient is not an outlier in any biomarker — all values fall within 1.5 SD of the GT cohort mean.",
+
+    "trend_analysis": "CK is declining at approximately 200 U/L per month over the last 6 months — a rate consistent with successful dystrophin expression restoring membrane integrity. NSAA improved most rapidly between Weeks 12–24 (post-infusion immune peak), then stabilized with continued slow gains. ALT elevation resolved as expected post-GT transaminase spike — GGT remaining normal confirms no hepatic injury. No muscle enzyme is trending adversely.",
+
+    "recommendation": "1. Continue current monitoring cadence (CK/AST/ALT every 3 months). Echocardiogram is overdue — schedule within 2 weeks given DMD cardiac risk.\n2. 6MWT improvement (+60m) is approaching the 350m ambulation safety threshold — consider intensifying physical therapy to maximize functional gains during the gene therapy response window.\n3. Next NSAA at Month 18 post-GT will be the key efficacy inflection point. If NSAA ≥ 28/34, consider dose tapering discussion with GTT team."
+  }
+}
+
+
+── SAMPLE REQUEST — LIVER AGENT ────────────────────────────────────────────────
+
+{
+  "patient_id": 7,
+  "organ": "liver",
+  "is_gt": true,
+  "biomarkers": {
+    "ALT":       { "current": 31,  "baseline": 95,  "unit": "U/L",   "trend": "down" },
+    "GGT":       { "current": 18,  "baseline": 20,  "unit": "U/L",   "trend": "stable" },
+    "Bilirubin": { "current": 0.6, "baseline": 0.5, "unit": "mg/dL", "trend": "stable" },
+    "Albumin":   { "current": 4.1, "baseline": 4.2, "unit": "g/dL",  "trend": "stable" }
+  },
+  "cohort_position": {
+    "ALT_percentile": 35,
+    "GGT_percentile": 29,
+    "overall": "below_median"
+  },
+  "gt_week": 56,
+  "steroid_regimen": "Deflazacort"
+}
+
+
+── SAMPLE RESPONSE — LIVER AGENT ───────────────────────────────────────────────
+
+{
+  "organ": "liver",
+  "confidence": 0.91,
+  "analysis": {
+    "summary": "Liver function is intact. The ALT elevation seen in the first 12 weeks post-GT (peak 95 U/L) has resolved to normal range (31 U/L). GGT consistently normal throughout confirms this was a transient, muscle-origin transaminase rise — not true hepatocellular injury.",
+
+    "cohort_standing": "ALT is at the 35th percentile within the GT cohort — lower than average, indicating good hepatic preservation. GGT at the 29th percentile confirms this patient has among the best liver-specific markers in the cohort. No hepatic outlier risk.",
+
+    "trend_analysis": "ALT peaked at Week 6–8 post-GT (typical AAV capsid immune activation window) and has since declined steadily. The GGT-normal / ALT-elevated pattern during the peak period was textbook muscle-origin elevation. Bilirubin and albumin have been rock-stable throughout, confirming preserved hepatic synthetic function.",
+
+    "recommendation": "1. No liver-specific intervention needed. Continue quarterly LFT monitoring.\n2. If ALT rises again without corresponding CK increase, order GGT urgently to rule out steroid hepatotoxicity.\n3. No dose adjustment to Deflazacort is indicated for liver protection."
+  }
+}
+
+
+── SAMPLE REQUEST — HEART AGENT ────────────────────────────────────────────────
+
+{
+  "patient_id": 7,
+  "organ": "heart",
+  "biomarkers": {
+    "Troponin": { "current": 28, "unit": "ng/L", "trend": "stable" },
+    "BNP":      { "current": 42, "unit": "pg/mL", "trend": "stable" },
+    "LDL":      { "current": 98, "unit": "mg/dL", "trend": "stable" }
+  },
+  "cohort_position": {
+    "Troponin_percentile": 44,
+    "BNP_percentile":      38
+  },
+  "last_echo_date": "2025-08-22",
+  "last_mri_date": null
+}
+
+
+── SAMPLE RESPONSE — HEART AGENT ───────────────────────────────────────────────
+
+{
+  "organ": "heart",
+  "confidence": 0.79,
+  "analysis": {
+    "summary": "Cardiac markers are currently within normal limits — Troponin 28 ng/L (ULN 34) and BNP 42 pg/mL (ULN 100). However, the echocardiogram is 6 months overdue and no cardiac MRI has ever been performed. This represents a significant monitoring gap given that DMD cardiomyopathy develops in virtually all patients and early detection is critical for intervention timing.",
+
+    "cohort_standing": "Troponin is at the 44th percentile and BNP at the 38th percentile within the full DMD cohort — both below the cohort median, which is a favorable sign. However, 31% of the cohort has already developed echocardiographic evidence of cardiomyopathy by age 12. This patient is age 11 — entering the highest-risk window.",
+
+    "trend_analysis": "Troponin has been stable at 24–28 ng/L for 6 months — below ULN but approaching the threshold that warrants investigation. BNP stable. No acute cardiac biomarker elevation. The risk here is subclinical cardiomyopathy that will only be detected by imaging — not by blood markers alone.",
+
+    "recommendation": "1. URGENT: Schedule echocardiogram within 2 weeks. Overdue by 6 months per DMD cardiac care guidelines (6-month echo cadence required).\n2. Order baseline cardiac MRI — never done. This is now standard of care per 2023 AHA DMD Cardiac Guidelines.\n3. If echo EF < 55%, initiate ACE inhibitor (enalapril) immediately — this has Level A evidence for delaying DMD cardiomyopathy progression."
+  }
+}
+
+
+── ERROR RESPONSES ─────────────────────────────────────────────────────────────
+
+HTTP 422: { "detail": "organ must be one of: muscle|liver|heart|bone|kidney|blood|endocrine|immune" }
+HTTP 429: { "detail": "Rate limit exceeded — 10 agent calls per patient per hour" }
+HTTP 503: { "detail": "Claude API unavailable — falling back to rule-based summary" }
+
+
+── PLANNED IMPLEMENTATION ───────────────────────────────────────────────────────
+
+Model:        Claude claude-opus-4-6 (claude-opus-4-6)
+Context:      System prompt includes full DMD care guidelines (PPMD, AHA, TREAT-NMD)
+              + organ-specific threshold tables + cohort statistics
+Input:        Structured JSON (biomarkers + trends + cohort z-scores)
+Output:       JSON with 4 text fields (summary, cohort_standing, trend_analysis, recommendation)
+Latency SLA:  < 3s p95 (streaming response to UI)
+Auth:         Internal service-to-service JWT
+Cost control: Cache identical patient+biomarker combinations for 6h

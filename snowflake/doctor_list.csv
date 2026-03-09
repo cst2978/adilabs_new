@@ -1,0 +1,3 @@
+"id","first_name","last_name","suffix","job_title","npi_number","group_npi_number","email","office_phone","home_phone","cell_phone","website","country","timezone","profile_picture","is_active"
+"300001","Sarah","Chen","MD","Pediatric Neurologist","1234567890","1987654321","drchen@neuromdcenter.com","(555) 234-5678","","(555) 234-9012","https://www.neuromdcenter.com","US","America/Toronto","","true"
+"300002","James","Rodriguez","DO","Neuromuscular Specialist","1098765432","1987654321","drrodriguez@neuromdcenter.com","(555) 234-5679","","(555) 234-9013","https://www.neuromdcenter.com","US","America/Toronto","","true"

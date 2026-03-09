@@ -1,0 +1,200 @@
+================================================================================
+MICROSERVICE: Cohort Outlier Analysis
+ENDPOINT:     POST /api/cohort/outlier-analysis
+PURPOSE:      Computes patient biomarker z-scores and percentile ranks
+              against the full DMD cohort (GT and non-GT segmented).
+              Flags statistical outliers (|z| > 2.0).
+FUTURE PLAN:  Real-time computation from Snowflake ENTERPRISE.DMD.
+              Will be a Python FastAPI microservice consuming live lab data.
+================================================================================
+
+
+── SAMPLE REQUEST BODY ─────────────────────────────────────────────────────────
+
+POST /api/cohort/outlier-analysis
+Content-Type: application/json
+
+{
+  "patient_id": 7,
+  "organ": "muscle",
+  "is_gt": true,
+  "biomarkers": [
+    { "name": "CK",          "value": 1850,  "unit": "U/L"    },
+    { "name": "AST",         "value": 44,    "unit": "U/L"    },
+    { "name": "ALT",         "value": 31,    "unit": "U/L"    },
+    { "name": "GGT",         "value": 18,    "unit": "U/L"    },
+    { "name": "Lactic Acid", "value": 1.4,   "unit": "mmol/L" }
+  ],
+  "cohort_segment": "gene_therapy"
+}
+
+
+── SAMPLE RESPONSE ─────────────────────────────────────────────────────────────
+
+HTTP 200 OK
+Content-Type: application/json
+
+{
+  "patient_id": 7,
+  "organ": "muscle",
+  "cohort_segment": "gene_therapy",
+  "cohort_n": 25,
+  "computed_at": "2026-02-12T09:14:33Z",
+  "results": [
+    {
+      "biomarker":      "CK",
+      "patient_value":  1850,
+      "unit":           "U/L",
+      "cohort_mean":    2140,
+      "cohort_std":     980,
+      "cohort_p25":     1200,
+      "cohort_median":  1980,
+      "cohort_p75":     2950,
+      "cohort_min":     620,
+      "cohort_max":     5800,
+      "z_score":        -0.30,
+      "percentile":     42,
+      "is_outlier":     false,
+      "direction":      "normal",
+      "interpretation": "Within expected range for GT cohort. CK trending down since infusion — positive response signal."
+    },
+    {
+      "biomarker":      "AST",
+      "patient_value":  44,
+      "unit":           "U/L",
+      "cohort_mean":    51,
+      "cohort_std":     22,
+      "cohort_p25":     34,
+      "cohort_median":  48,
+      "cohort_p75":     64,
+      "cohort_min":     18,
+      "cohort_max":     140,
+      "z_score":        -0.32,
+      "percentile":     38,
+      "is_outlier":     false,
+      "direction":      "normal",
+      "interpretation": "Slightly below cohort median. No concern."
+    },
+    {
+      "biomarker":      "ALT",
+      "patient_value":  31,
+      "unit":           "U/L",
+      "cohort_mean":    36,
+      "cohort_std":     14,
+      "cohort_p25":     25,
+      "cohort_median":  33,
+      "cohort_p75":     45,
+      "cohort_min":     10,
+      "cohort_max":     92,
+      "z_score":        -0.36,
+      "percentile":     35,
+      "is_outlier":     false,
+      "direction":      "normal",
+      "interpretation": "Normal. Below ULN and within cohort range."
+    },
+    {
+      "biomarker":      "GGT",
+      "patient_value":  18,
+      "unit":           "U/L",
+      "cohort_mean":    22,
+      "cohort_std":     8,
+      "cohort_p25":     15,
+      "cohort_median":  21,
+      "cohort_p75":     27,
+      "cohort_min":     8,
+      "cohort_max":     48,
+      "z_score":        -0.50,
+      "percentile":     29,
+      "is_outlier":     false,
+      "direction":      "normal",
+      "interpretation": "Normal. Confirms ALT elevation is muscle-origin, not hepatic."
+    },
+    {
+      "biomarker":      "Lactic Acid",
+      "patient_value":  1.4,
+      "unit":           "mmol/L",
+      "cohort_mean":    1.6,
+      "cohort_std":     0.4,
+      "cohort_p25":     1.2,
+      "cohort_median":  1.5,
+      "cohort_p75":     1.9,
+      "cohort_min":     0.7,
+      "cohort_max":     2.8,
+      "z_score":        -0.50,
+      "percentile":     31,
+      "is_outlier":     false,
+      "direction":      "normal",
+      "interpretation": "Within normal range."
+    }
+  ],
+  "outlier_summary": {
+    "total_biomarkers": 5,
+    "outliers_detected": 0,
+    "overall_cohort_position": "Below median — patient values generally lower than cohort average, consistent with positive GT response.",
+    "risk_flag": false
+  }
+}
+
+
+── NON-GT HIGH-RISK EXAMPLE (showing outlier detection) ───────────────────────
+
+REQUEST:
+{
+  "patient_id": 38,
+  "organ": "muscle",
+  "is_gt": false,
+  "biomarkers": [
+    { "name": "CK",  "value": 28400, "unit": "U/L" },
+    { "name": "AST", "value": 682,   "unit": "U/L" }
+  ],
+  "cohort_segment": "non_gene_therapy"
+}
+
+RESPONSE (abridged):
+{
+  "results": [
+    {
+      "biomarker":      "CK",
+      "patient_value":  28400,
+      "cohort_mean":    14200,
+      "cohort_std":     5800,
+      "z_score":        2.45,
+      "percentile":     97,
+      "is_outlier":     true,
+      "direction":      "high",
+      "interpretation": "OUTLIER — CK is 2.45 SD above cohort mean. Patient is in the top 3% of the non-GT cohort. Urgent cardiac and pulmonary evaluation recommended."
+    },
+    {
+      "biomarker":      "AST",
+      "patient_value":  682,
+      "cohort_mean":    341,
+      "cohort_std":     128,
+      "z_score":        2.66,
+      "percentile":     99,
+      "is_outlier":     true,
+      "direction":      "high",
+      "interpretation": "OUTLIER — AST critically elevated. Differential includes rhabdomyolysis, hepatic involvement. Check GGT urgently."
+    }
+  ],
+  "outlier_summary": {
+    "outliers_detected": 2,
+    "risk_flag": true,
+    "overall_cohort_position": "HIGH OUTLIER — patient values significantly above cohort. Immediate clinical review required."
+  }
+}
+
+
+── ERROR RESPONSES ─────────────────────────────────────────────────────────────
+
+HTTP 422: { "detail": "patient_id not found in cohort database" }
+HTTP 400: { "detail": "cohort_segment must be 'gene_therapy' | 'non_gene_therapy' | 'all'" }
+HTTP 503: { "detail": "Snowflake connection unavailable — cohort stats stale by 4h" }
+
+
+── PLANNED IMPLEMENTATION ───────────────────────────────────────────────────────
+
+Language:     Python 3.12, FastAPI
+Data source:  Snowflake ENTERPRISE.DMD (live query)
+Caching:      Redis — cohort stats cached 1h, invalidated on new lab ingestion
+Latency SLA:  < 200ms p95
+Auth:         Bearer token (same JWT as main API)

@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdiCare v5.2 — Clinical Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:#060A12;color:#E0E6EF;display:flex;height:100vh}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#1E2A42;border-radius:6px}
+button{font-family:inherit;cursor:pointer}
+
+/* Sidebar */
+nav{width:60px;background:#0B1120;border-right:1px solid #1A2540;display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:2px;flex-shrink:0}
+nav .logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#00D9A6,#3B8BF5);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;margin-bottom:12px}
+nav button{width:42px;height:40px;border-radius:8px;border:none;background:transparent;color:#3A4F72;font-size:18px;transition:.15s;position:relative}
+nav button:hover{background:#111B2E;color:#8AA0C0}
+nav button.active{background:#00D9A612;color:#00D9A6}
+nav button span{display:none;position:absolute;left:52px;top:50%;transform:translateY(-50%);background:#1A2540;color:#E0E6EF;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:500;white-space:nowrap;z-index:50;border:1px solid #253050}
+nav button:hover span{display:block}
+
+/* Main area */
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{height:48px;background:#0B1120;border-bottom:1px solid #1A2540;display:flex;align-items:center;padding:0 16px;gap:10px;flex-shrink:0}
+header h1{font-size:14px;font-weight:700}
+header .tag{font-size:8px;color:#00D9A6;font-weight:600;letter-spacing:1.5px;margin-left:4px}
+header .patient{margin-left:auto;display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:8px;border:1px solid #1A2540;background:#0F1729;cursor:pointer;font-size:12px}
+header .pid{font-weight:700;font-family:'JetBrains Mono';color:#00D9A6}
+
+/* Content */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 20px}
+.page{display:none}
+.page.active{display:block}
+
+/* Typography */
+.title{font-size:18px;font-weight:700;margin-bottom:4px}
+.subtitle{font-size:12px;color:#5A7094;margin-bottom:14px}
+
+/* Grid helpers */
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.col{flex:1;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+@media(max-width:900px){.grid3,.grid4,.grid5{grid-template-columns:1fr 1fr}}
+
+/* Card */
+.card{background:#0E1729;border:1px solid #1A2540;border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.card:hover{border-color:#253050}
+.card-title{font-size:11px;font-weight:600;color:#8AA0C0;margin-bottom:4px}
+.card-value{font-size:24px;font-weight:800;font-family:'JetBrains Mono';line-height:1}
+.card-sub{font-size:10px;margin-top:3px}
+.green{color:#00D9A6}.red{color:#FF5A6E}.orange{color:#FF9F43}.blue{color:#3B8BF5}.purple{color:#A57BFF}.pink{color:#E060A0}.muted{color:#5A7094}
+
+/* Metric card (Figma style) */
+.metric{background:#0E1729;border:1px solid #1A2540;border-radius:10px;padding:12px 14px}
+.metric-label{font-size:10px;font-weight:600;color:#5A7094;margin-bottom:4px}
+.metric-row{display:flex;align-items:baseline;gap:6px}
+.metric-val{font-size:22px;font-weight:800;font-family:'JetBrains Mono'}
+.metric-unit{font-size:11px;color:#5A7094}
+.metric-compare{font-size:9px;color:#5A7094;font-family:'JetBrains Mono';margin-top:3px}
+.metric-trend{font-size:10px;font-weight:600;margin-top:2px}
+
+/* Chart container */
+.chart-box{background:#0E1729;border:1px solid #1A2540;border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.chart-title{font-size:12px;font-weight:600;margin-bottom:8px}
+
+/* Alert strip */
+.alert{padding:10px 14px;border-radius:8px;font-size:11px;line-height:1.5;margin-bottom:6px}
+.alert-warn{background:#FF9F4310;border:1px solid #FF9F4320;color:#FFB86C}
+.alert-danger{background:#FF5A6E10;border:1px solid #FF5A6E20;color:#FF8A96}
+.alert-info{background:#3B8BF510;border:1px solid #3B8BF520;color:#6EB0FF}
+
+/* What Changed */
+.changed{background:#0E1729;border:1px solid #1A2540;border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.changed-title{font-size:13px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.changed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+.changed-item{padding:8px 10px;background:#111B2E;border-radius:8px;border-left:3px solid}
+.changed-item label{font-size:9px;color:#5A7094;display:block;margin-bottom:2px}
+.changed-item .val{font-size:12px;font-weight:600}
+
+/* Organ grid */
+.organ-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
+@media(max-width:800px){.organ-grid{grid-template-columns:repeat(3,1fr)}}
+.organ-card{background:#0E1729;border:1px solid #1A2540;border-radius:10px;padding:10px;text-align:center;cursor:pointer;transition:.15s}
+.organ-card:hover{border-color:#00D9A640;transform:translateY(-2px)}
+.organ-icon{font-size:24px;margin-bottom:4px}
+.organ-name{font-size:10px;font-weight:600}
+.organ-score{font-size:10px;font-family:'JetBrains Mono';font-weight:600;margin-top:2px}
+.organ-bar{width:100%;height:4px;background:#1A2540;border-radius:2px;margin-top:4px;overflow:hidden}
+.organ-fill{height:100%;border-radius:2px}
+
+/* Heatmap */
+.heatmap{overflow-x:auto}
+.heatmap table{border-collapse:collapse;width:100%;font-family:'JetBrains Mono';font-size:10px}
+.heatmap th{padding:6px 8px;text-align:left;color:#5A7094;font-weight:500;border-bottom:1px solid #1A2540;font-size:9px;white-space:nowrap}
+.heatmap td{padding:4px 6px;border-bottom:1px solid #1A2540;text-align:center;white-space:nowrap;cursor:pointer}
+.heatmap tr:hover{background:#111B2E}
+.cell{display:inline-block;padding:2px 6px;border-radius:4px;font-weight:600;min-width:36px;font-size:9px}
+.c-n{background:#00D9A612;color:#00D9A6}.c-e{background:#FF9F4318;color:#FF9F43}.c-h{background:#FF5A6E20;color:#FF5A6E}.c-x{background:#FF5A6E35;color:#FF5A6E;font-weight:700}
+
+/* Safety checks */
+.safety-card{background:#0E1729;border:1px solid #1A2540;border-radius:10px;padding:14px 16px;margin-bottom:8px}
+.safety-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.safety-title{font-size:13px;font-weight:700;flex:1}
+.safety-badge{font-size:9px;padding:3px 8px;border-radius:4px;font-family:'JetBrains Mono';font-weight:700}
+.check-row{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;margin-bottom:3px;font-size:11px}
+.check-name{flex:1;font-weight:500}
+.check-val{font-family:'JetBrains Mono';font-weight:600}
+.check-status{font-size:9px;font-family:'JetBrains Mono';font-weight:700;min-width:50px;text-align:right}
+
+/* L2/L3 panels */
+.l2-panel{border-left:3px solid #FF9F43;padding:10px 14px;background:#111B2E;border-radius:0 8px 8px 0;margin-top:8px;font-size:11px;color:#8AA0C0;line-height:1.6}
+.l2-label{font-size:9px;font-weight:700;color:#FF9F43;letter-spacing:.8px;margin-bottom:3px}
+.l3-panel{border-left:3px solid #A57BFF;padding:10px 14px;background:#111B2E;border-radius:0 8px 8px 0;margin-top:4px;font-size:11px;line-height:1.6}
+.l3-label{font-size:9px;font-weight:700;color:#A57BFF;letter-spacing:.8px;margin-bottom:3px}
+.approve-btn{display:inline-block;padding:4px 12px;border-radius:6px;background:#A57BFF;color:#000;font-size:10px;font-weight:700;cursor:pointer;margin:4px 4px 0 0}
+.approve-btn:hover{background:#B98EFF}
+
+/* Dimension tabs */
+.dim-tabs{display:flex;gap:2px;margin-bottom:8px;background:#0B1120;padding:3px;border-radius:8px;overflow-x:auto}
+.dim-tab{padding:6px 12px;border-radius:6px;border:none;background:transparent;color:#5A7094;font-size:10px;font-weight:600;white-space:nowrap}
+.dim-tab.active{background:#1A2540;color:#E0E6EF}
+.dim-content{display:none}.dim-content.active{display:block}
+
+/* Registry row */
+.patient-row{display:flex;gap:8px;padding:10px 12px;background:#0E1729;border:1px solid #1A2540;border-radius:10px;margin-bottom:4px;align-items:center;cursor:pointer;transition:.1s}
+.patient-row:hover{border-color:#253050}
+.patient-id{font-size:14px;font-weight:800;font-family:'JetBrains Mono';width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.patient-info{flex:1}.patient-name{font-size:12px;font-weight:600}.patient-detail{font-size:10px;color:#5A7094;margin-top:2px}
+
+/* Back button */
+.back-btn{background:none;border:none;color:#5A7094;font-size:12px;cursor:pointer;margin-bottom:10px;padding:0;display:flex;align-items:center;gap:4px}
+.back-btn:hover{color:#00D9A6}
+
+/* Timeline */
+.timeline{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.tl-card{min-width:150px;padding:10px 14px;border-radius:10px;flex-shrink:0}
+.tl-date{font-size:12px;font-weight:700;margin-bottom:2px}
+.tl-event{font-size:11px;font-weight:600;margin-bottom:2px}
+.tl-desc{font-size:10px;line-height:1.4}
+
+/* Chat */
+.chat-msg{max-width:80%;padding:8px 12px;border-radius:10px;font-size:11px;line-height:1.6;white-space:pre-wrap;margin-bottom:4px}
+.chat-user{align-self:flex-end;background:#00D9A612;border:1px solid #00D9A620}
+.chat-ai{align-self:flex-start;background:#0E1729;border:1px solid #1A2540;font-family:'JetBrains Mono';font-size:10px}
+.chat-suggest{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.chat-suggest button{padding:5px 10px;border-radius:14px;border:1px solid #1A2540;background:#0E1729;color:#00D9A6;font-size:10px}
+.chat-suggest button:hover{border-color:#00D9A6;background:#00D9A612}
+
+/* Observation box */
+.obs-box{padding:10px 14px;background:#111B2E;border-radius:8px;border-left:3px solid #A57BFF;margin-top:6px}
+.obs-label{font-size:9px;font-weight:700;color:#A57BFF;margin-bottom:3px;letter-spacing:.8px}
+.obs-text{font-size:11px;color:#8AA0C0;line-height:1.6}
+
+/* Anomaly tags */
+.anomaly{display:inline-block;padding:3px 8px;border-radius:4px;font-size:9px;font-weight:600;margin:2px}
+</style>
+</head>
+<body>
+
+<nav id="sidebar"></nav>
+<main>
+  <header>
+    <h1>AdiCare<span class="tag">CLINICAL INTELLIGENCE v5.2</span></h1>
+    <div class="patient" onclick="document.getElementById('patientMenu').style.display=document.getElementById('patientMenu').style.display==='block'?'none':'block'">
+      <span class="pid" id="currentPid">P-100</span>
+      <span id="currentPname" style="font-size:10px;color:#5A7094">8y · Exon 41</span> ▾
+    </div>
+    <div id="patientMenu" style="display:none;position:absolute;top:48px;right:16px;background:#0E1729;border:1px solid #1A2540;border-radius:10px;padding:6px;z-index:100;width:220px;box-shadow:0 8px 24px rgba(0,0,0,.5)"></div>
+  </header>
+  <div class="content" id="content"></div>
+</main>
+
+<script>
+/* ═══════════════════════════════════════════
+   DATA
+   ═══════════════════════════════════════════ */
+const TP = ['Pre','SL1','SL2','SL3','SL4','SL5','SL6','SL7','SL8','SL9','SL10','SL11','SL12','6m'];
+const TP_SHORT = ['Pre','SL1','SL3','SL5','SL7','SL9','SL12','6m'];
+const TP_IDX = [0,1,3,5,7,9,12,13]; // indices into TP for short version
+
+const LABS = {
+  AST:   {cat:'Liver',organ:'🫀',dim:'Safety',ref:40,unit:'U/L',d:[583,264,366,235,238,177,177,100,100,112,135,178,152,118],obs:'Declining with ALT. GGT normal = immune origin not cholestatic.',l2:'Will normalize within 8 weeks.',l3:'No action needed.'},
+  ALT:   {cat:'Liver',organ:'🫀',dim:'Safety/Response',ref:56,unit:'U/L',d:[616,416,430,338,305,191,191,132,132,138,215,152,115,145],obs:'Best recovery in cohort. SL9 rebound during steroid taper 28→19.5mg. GGT stable confirms not cholestatic.',l2:'Predicted to normalize (<56) in ~12 weeks at current slope.',l3:'Transition weekly→biweekly monitoring. [Approve]'},
+  GGT:   {cat:'Liver',organ:'🫀',dim:'Differentiator',ref:30,unit:'U/L',d:[8,8,6,7,7,8,8,9,9,9,9,11,10,9],obs:'THE differentiator. Normal = ALT is immune-mediated. P101 GGT 6→65 = cholestatic.',l2:'<5% cholestatic risk. Flat trajectory.',l3:'Continue with ALT monitoring.'},
+  Bilirubin:{cat:'Liver',organ:'🫀',dim:'Safety',ref:1.2,unit:'mg/dL',d:[null,null,null,null,null,null,null,null,null,null,null,null,null,null],obs:'❌ NEVER TRACKED. P103: 0.5→7.3 (crisis). Essential for complete hepatotoxicity picture.',l2:'Cannot assess liver failure risk without bilirubin.',l3:'⚡ Add to next lab panel. [Approve]'},
+  Albumin:{cat:'Liver',organ:'🫀',dim:'Function',ref:3.5,unit:'g/dL',d:[null,null,null,null,null,null,null,null,null,null,null,null,null,null],obs:'❌ NOT TRACKED. Liver synthetic function. Drop + elevated ALT = liver failing.',l2:'N/A — critical gap.',l3:'⚡ Order with next CMP. [Approve]'},
+  Troponin:{cat:'Cardiac',organ:'❤️',dim:'Safety',ref:14,unit:'ng/L',d:[12,4,6,5,4,6,6,7,7,6,7,null,79,4],obs:'DELAYED SPIKE at SL12 (79). PLT stable → NOT TMA. SL11 data missing = monitoring gap. Resolved to 4 by 6m.',l2:'90% probability no recurrence. Delayed pattern suggests cellular vs humoral response.',l3:'Schedule Echo follow-up + order BNP. [Approve]'},
+  BNP:   {cat:'Cardiac',organ:'❤️',dim:'Progression',ref:100,unit:'pg/mL',d:[null,null,null,null,null,null,null,null,null,null,null,null,null,null],obs:'❌ NEVER ORDERED. Heart failure marker essential for DMD cardiomyopathy monitoring.',l2:'Cannot assess cardiac stress without BNP.',l3:'⚡ Order BNP + add to routine. [Approve]'},
+  CK:    {cat:'Muscle',organ:'💪',dim:'Response',ref:198,unit:'U/L',d:[17461,null,null,null,null,null,null,null,null,null,null,null,null,2257],obs:'↓87%. CK↓ + NSAA↑ = strong gene therapy response. DMD paradox: CK also drops when muscle wastes.',l2:'CK trajectory + NSAA improvement = 80% confidence dystrophin expression.',l3:'Add CK to monthly monitoring. [Approve]'},
+  Platelets:{cat:'Hematology',organ:'🩸',dim:'TMA',ref:400,unit:'K/µL',d:[387,288,411,393,450,383,383,388,388,404,337,334,386,275],obs:'Stable. During Trop 79 spike PLT was 386 = rules out TMA. P101: 682-819 (reactive, not TMA).',l2:'No TMA risk. PLT trending down — likely Vamorolone effect, benign.',l3:'Continue routine monitoring.'},
+  VitaminD:{cat:'Bone',organ:'🦴',dim:'Meds/Risk',ref:30,unit:'ng/mL',d:[null,null,null,null,null,null,null,null,null,null,null,null,null,null],obs:'❌ NEVER CHECKED. P101: 17 (deficient). Critical with low bone density + chronic steroids.',l2:'Fracture risk increases ~4%/month without VitD on steroids.',l3:'⚡ ORDER IMMEDIATELY. Highest priority gap. [Approve]'},
+  HbA1C: {cat:'Endocrine',organ:'🧪',dim:'Meds',ref:5.7,unit:'%',d:[null,null,null,null,null,null,null,null,null,null,null,null,null,null],obs:'❌ NEVER TESTED. At ~4200mg cumulative steroid exposure, pre-diabetes risk is significant.',l2:'35% probability HbA1C >5.7% at current exposure.',l3:'⚡ Order HbA1C. [Approve]'},
+  AAV_DNA:{cat:'GTT-Immune',organ:'🛡',dim:'Safety',ref:0,unit:'copies/mL',d:[null,null,null,null,null,null,null,null,null,null,null,null,null,null],obs:'❌ NEVER TESTED. FDA-required for gene therapy monitoring. Measures vector clearance.',l2:'Cannot assess vector persistence or re-dosing eligibility.',l3:'⚡ ORDER IMMEDIATELY — FDA required. [Approve]'},
+  Tcell: {cat:'GTT-Immune',organ:'🛡',dim:'Safety',ref:0,unit:'spots',d:[null,null,null,null,null,null,null,null,null,null,null,null,null,null],obs:'❌ NEVER TESTED. Positive = immune attacking transduced cells.',l2:'Cannot rule out cellular immune rejection.',l3:'⚡ ORDER. Critical gap. [Approve]'},
+  AntiAAV:{cat:'GTT-Immune',organ:'🛡',dim:'Safety',ref:0,unit:'titer',d:[null,null,null,null,null,null,null,null,null,null,null,null,null,null],obs:'❌ NEVER TESTED. High titer = re-dosing impossible.',l2:'Cannot plan long-term therapy.',l3:'⚡ ORDER. [Approve]'},
+};
+
+const ORGANS = [
+  {k:'liver',i:'🫀',n:'Liver',c:'#00D9A6',s:76,st:'Recovering',
+   labs:['AST','ALT','GGT','Bilirubin','Albumin'],
+   dimData:{
+     '⚠️ Safety':'ALT peaked 616 (11×ULN). GGT stayed normal (6-11) throughout → confirms immune-mediated hepatotoxicity, NOT cholestatic. P103: ALT 1977 + Bilirubin 7.3 = crisis. P100 had no bilirubin measured — GAP. Recovery: 616→145 (↓77%) is best in cohort.',
+     '✅ Response':'Recovery slope is fastest in cohort. Crossed below 200 by SL5 (week 5) while cohort average is week 8-9. Speed of ALT recovery at week 4 correlates with better motor outcomes at 6 months.',
+     '💊 Meds':'Steroid taper from 28→19.5mg at SL9 caused ALT rebound (138→215). GGT remained stable = confirms this was steroid-withdrawal effect, not disease recurrence. Vamorolone switch at 3/15/24.',
+     '🔮 Risk':'GGT slope is the early warning. P101: GGT 6→47→63→65 preceded worst ALT crash. P100 GGT flat (6-11 throughout) = LOW cholestatic risk.',
+     '📋 Protocol':'Weekly×12→monthly→quarterly. 93% compliant. Ready for biweekly transition.'
+   },chartLabs:['ALT','GGT'],
+   l2:'ALT predicted to normalize in ~12 weeks. Liver score projected: 82 at 3 months. <5% cholestatic risk.',
+   l3:'Transition to biweekly monitoring. Order Bilirubin + Albumin to fill gaps.'},
+  {k:'cardiac',i:'❤️',n:'Cardiac',c:'#FF5A6E',s:62,st:'Watch',
+   labs:['Troponin','BNP'],
+   dimData:{
+     '⚠️ Safety':'Troponin 79 at SL12 — delayed myocarditis (atypical, most occur weeks 2-6). PLT stable at 386 during spike → rules out TMA. Missing SL11 data = monitoring gap. Resolved to 4 by 6 months.',
+     '✅ Response':'79→4 in 11 weeks = complete resolution. No residual damage detected. But Echo/BNP never performed to confirm.',
+     '🔮 Risk':'TMA pattern requires ↑Trop + ↓PLT + ↑LDH + ↑ALT simultaneously. PLT was stable → rules out TMA. However, LDH and complement were never measured.',
+     '📋 Protocol':'Echo every 3-6 months in Year 1 — OVERDUE. BNP never ordered.'
+   },chartLabs:['Troponin','Platelets'],
+   l2:'90% no recurrence. Cardiomyopathy trajectory unknown without Echo/BNP. DMD LVEF declines ~2%/year independently.',
+   l3:'Schedule Echo within 2 weeks. Order BNP. Add BNP to routine panel.'},
+  {k:'muscle',i:'💪',n:'Muscle',c:'#A57BFF',s:88,st:'Improving',
+   labs:['CK'],
+   dimData:{
+     '✅ Response':'NSAA 24→30 (+25%). CK 17,461→2,257 (↓87%). TTS 3.7→2.97s. 6MWT 403→467m. All endpoints improved.',
+     '💊 Meds':'NSAA gain happened WHILE steroids decreased (28→19.5mg). If steroid-driven, NSAA should have dropped during taper. ~72% attributable to GTT.',
+     '🔮 Risk':'Video AI: left-side asymmetry (hop L:1/2, stand L:1/2). Step symmetry 0.82. Early decline signal despite overall improvement.',
+     '📋 Protocol':'NSAA every 3-6 months — on track. Biopsy pending for dystrophin confirmation.'
+   },chartLabs:['CK'],
+   l2:'NSAA projected 32/34 at 12 months (85% CI). Loss of ambulation: deferred. CK↓ + NSAA↑ suggests dystrophin expression.',
+   l3:'Schedule biopsy. Auto-generate FDA endpoint report. Trigger early NSAA if sensor gait declines.'},
+  {k:'bone',i:'🦴',n:'Bone',c:'#FF9F43',s:45,st:'At Risk',
+   labs:['VitaminD'],
+   dimData:{
+     '💊 Meds':'ALL bone labs missing. Low bone density comorbidity flagged. ~4200mg cumulative steroid exposure. Vamorolone switch 3/15 (bone-sparing).',
+     '🔮 Risk':'VitD + PTH + CTX composite = best fracture predictor. ALL UNMEASURED. Fracture probability increasing ~4%/month on steroids.',
+     '📋 Protocol':'DEXA: OVERDUE. Vitamin D: NEVER checked. PTH, Calcium, CTX: NEVER. All bone monitoring missing.'
+   },chartLabs:[],
+   l2:'Estimated fracture probability: 15-25% within 12 months based on steroid exposure alone. Cannot refine without bone biomarkers.',
+   l3:'⚡ URGENT: Order VitD, Ca, PTH, CTX, Mg. Schedule DEXA within 2 weeks.'},
+  {k:'immune',i:'🛡',n:'GTT-Immune',c:'#3B8BF5',s:0,st:'UNKNOWN',
+   labs:['AAV_DNA','Tcell','AntiAAV'],
+   dimData:{
+     '⚠️ Safety':'ALL 4 GTT-specific immune markers NEVER TESTED. Cannot assess: vector clearance, cellular rejection, re-dosing eligibility, or complement activation.',
+     '📋 Protocol':'All GTT immune labs: NEVER ORDERED. This is the single largest and most critical data gap.'
+   },chartLabs:[],
+   l2:'Immune rejection status: COMPLETELY UNKNOWN. Cannot assess therapy durability or plan for potential re-dosing.',
+   l3:'⚡ CRITICAL: Order AAV DNA + T-cell + Anti-AAV Ab + C3/C4/LDH.'},
+  {k:'endocrine',i:'🧪',n:'Endocrine',c:'#A57BFF',s:55,st:'Unknown',
+   labs:['HbA1C'],
+   dimData:{
+     '💊 Meds':'ALL endocrine labs missing. Chronic steroids cause: insulin resistance, growth suppression, puberty delay, thyroid suppression, dyslipidemia.',
+     '🔮 Risk':'HbA1C: 35% probability >5.7% at current steroid exposure. Testosterone monitoring needed starting age 10.'
+   },chartLabs:[],
+   l2:'Metabolic syndrome risk: MODERATE. Cannot quantify without labs.',
+   l3:'Order HbA1C, fasting glucose, lipid panel, TSH.'},
+];
+
+const PATIENTS = [
+  {id:100,ex:'Exon 41',age:8,st:'Stable',c:'#00D9A6',gen:'c.5868G>A nonsense',co:'Low bone density',gtt:'8/18/23'},
+  {id:101,ex:'Exon 46-47',age:7,st:'Watch',c:'#FF9F43',gen:'Deletion exon 46-47',co:'Low bone, weight gain, iron anemia',gtt:'8/18/23'},
+  {id:102,ex:'Exon 53-55',age:7,st:'Critical',c:'#FF5A6E',gen:'Deletion exons 53-55',co:'Severe ASD, Non-verbal',gtt:'2/16/24'},
+  {id:103,ex:'Exon 7',age:7,st:'Critical',c:'#FF5A6E',gen:'c.583C>T nonsense',co:'Mild ASD',gtt:'3/1/24'},
+  {id:104,ex:'Exon 2',age:6,st:'New',c:'#3B8BF5',gen:'Out-of-frame Gain',co:'None',gtt:'4/5/24'},
+  {id:105,ex:'Exon 50-52',age:7,st:'New',c:'#3B8BF5',gen:'Deletion exons 50-52',co:'None',gtt:'4/5/24'},
+];
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+   ═══════════════════════════════════════════ */
+const SCREENS = [
+  {id:'cmd',icon:'⊞',label:'Command Center'},
+  {id:'reg',icon:'👥',label:'Patient Registry'},
+  {id:'bio',icon:'🧪',label:'Biomarker Intelligence'},
+  {id:'safety',icon:'🛡',label:'GTT Safety Module'},
+  {id:'func',icon:'💪',label:'Functional Assessment'},
+  {id:'organ',icon:'🫁',label:'Organ Deep Dives'},
+  {id:'meds',icon:'💊',label:'Medications'},
+  {id:'video',icon:'🎥',label:'Video AI'},
+  {id:'time',icon:'📅',label:'Timeline'},
+  {id:'docs',icon:'📋',label:'Documents'},
+  {id:'chat',icon:'💬',label:'AI Chat'},
+];
+
+function buildSidebar(){
+  let h='<div class="logo">A</div>';
+  SCREENS.forEach((s,i)=>{
+    if(i===2||i===7) h+='<div style="width:24px;height:1px;background:#1A2540;margin:4px 0"></div>';
+    h+=`<button id="nav_${s.id}" onclick="goTo('${s.id}')" class="${i===0?'active':''}">${s.icon}<span>${s.label}</span></button>`;
+  });
+  document.getElementById('sidebar').innerHTML=h;
+}
+
+function goTo(id){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  const btn=document.getElementById('nav_'+id);if(btn)btn.classList.add('active');
+  render(id);
+}
+
+function render(id){
+  const c=document.getElementById('content');
+  c.scrollTop=0;
+  try{
+    if(id==='cmd') renderCommand(c);
+    else if(id==='reg') renderRegistry(c);
+    else if(id==='bio') renderBiomarkers(c);
+    else if(id==='safety') renderSafety(c);
+    else if(id==='func') renderFunctional(c);
+    else if(id==='organ') renderOrganList(c);
+    else if(id==='meds') renderMeds(c);
+    else if(id==='video') renderVideo(c);
+    else if(id==='time') renderTimeline(c);
+    else if(id==='docs') renderDocs(c);
+    else if(id==='chat') renderChat(c);
+  }catch(e){c.innerHTML=`<div class="card"><p>Error: ${e.message}</p></div>`;console.error(e)}
+}
+
+/* ═══════════════════════════════════════════
+   CHARTS HELPER
+   ═══════════════════════════════════════════ */
+function makeChart(canvasId, labKeys, type){
+  setTimeout(()=>{
+    try{
+      const el=document.getElementById(canvasId);if(!el)return;
+      if(Chart.getChart(el))Chart.getChart(el).destroy();
+      const colors=['#FF9F43','#00D9A6','#A57BFF','#FF5A6E','#3B8BF5','#E060A0'];
+      const datasets=[];
+      labKeys.forEach((k,i)=>{
+        const L=LABS[k];if(!L)return;
+        datasets.push({label:k,data:L.d.map(v=>typeof v==='number'?v:null),
+          borderColor:colors[i%6],backgroundColor:colors[i%6]+'15',
+          tension:.35,pointRadius:3,fill:i===0,spanGaps:true,borderWidth:2});
+      });
+      datasets.push({label:'Pred(mg)',data:[28,28,28,28,28,28,28,28,28,19.5,19.5,19.5,19.5,null],
+        borderColor:'#E060A0',borderDash:[4,3],tension:.3,pointRadius:2,yAxisID:'y1',borderWidth:1.5});
+      new Chart(el,{type:type||'line',data:{labels:TP,datasets},
+        options:{responsive:true,maintainAspectRatio:true,
+          plugins:{legend:{labels:{color:'#5A7094',font:{family:'JetBrains Mono',size:9},padding:12}}},
+          scales:{x:{ticks:{color:'#5A7094',font:{size:8}},grid:{color:'#1A254020'}},
+            y:{ticks:{color:'#5A7094',font:{size:8}},grid:{color:'#1A254040'}},
+            y1:{position:'right',ticks:{color:'#E060A0',font:{size:8}},grid:{drawOnChartArea:false}}}}});
+    }catch(e){console.error('Chart error:',canvasId,e)}
+  },150);
+}
+
+/* ═══════════════════════════════════════════
+   1. COMMAND CENTER
+   ═══════════════════════════════════════════ */
+function renderCommand(c){
+  let h=`<div class="title">Command Center</div><div class="subtitle">Patient 100 — 30-Second Clinical Snapshot</div>`;
+
+  // KPIs
+  h+=`<div class="grid5" style="margin-bottom:10px">
+    <div class="metric"><div class="metric-label">Progression Index</div><div class="metric-row"><div class="metric-val green">72</div><div class="metric-unit">/100</div></div><div class="metric-trend green">↑ +8 from baseline</div></div>
+    <div class="metric"><div class="metric-label">Therapy Response</div><div class="metric-row"><div class="metric-val green">A-</div></div><div class="metric-trend green">Strong responder</div></div>
+    <div class="metric"><div class="metric-label">Safety Signals</div><div class="metric-row"><div class="metric-val orange">1</div></div><div class="metric-trend muted">Trop 79 → resolved</div></div>
+    <div class="metric"><div class="metric-label">Protocol Compliance</div><div class="metric-row"><div class="metric-val orange">78%</div></div><div class="metric-trend red">3 tests overdue</div></div>
+    <div class="metric"><div class="metric-label">Lab Coverage</div><div class="metric-row"><div class="metric-val red">6</div><div class="metric-unit" style="color:#FF5A6E">/31</div></div><div class="metric-trend red">22+ not tracked</div></div>
+  </div>`;
+
+  // What Changed
+  h+=`<div class="changed"><div class="changed-title">⚡ What Changed Since Last Visit <span style="font-size:10px;color:#5A7094;font-weight:400;margin-left:auto">Nov 21 → Feb 9</span></div><div class="changed-grid">
+    <div class="changed-item" style="border-color:#00D9A6"><label>NSAA</label><div class="val green">25 → 30 (+5 pts, ↑20%)</div></div>
+    <div class="changed-item" style="border-color:#00D9A6"><label>ALT</label><div class="val green">115 → 145 (still ↓77% from peak)</div></div>
+    <div class="changed-item" style="border-color:#00D9A6"><label>Troponin</label><div class="val green">79 → 4 — RESOLVED</div></div>
+    <div class="changed-item" style="border-color:#00D9A6"><label>CK</label><div class="val green">17,461 → 2,257 (↓87%)</div></div>
+    <div class="changed-item" style="border-color:#E060A0"><label>Medications</label><div class="val pink">Pred 19.5mg → Vamorolone 56mg</div></div>
+    <div class="changed-item" style="border-color:#FF5A6E"><label>NEW Comorbidity</label><div class="val red">Low bone density</div></div>
+  </div></div>`;
+
+  // Organs
+  h+=`<div style="font-size:11px;font-weight:600;color:#5A7094;margin-bottom:6px">ORGAN STATUS — Click any organ for full deep dive</div>`;
+  h+=`<div class="organ-grid">`;
+  ORGANS.forEach(o=>{
+    h+=`<div class="organ-card" onclick="showOrgan('${o.k}')"><div class="organ-icon">${o.i}</div><div class="organ-name">${o.n}</div><div class="organ-score" style="color:${o.c}">${o.s||'—'} · ${o.st}</div><div class="organ-bar"><div class="organ-fill" style="width:${o.s}%;background:${o.c}"></div></div></div>`;
+  });
+  h+=`</div>`;
+
+  // Alerts
+  h+=`<div class="alert alert-warn"><strong>❤️ Cardiac:</strong> Troponin 79 at SL12 → resolved to 4. Echo OVERDUE. Schedule immediately.</div>`;
+  h+=`<div class="alert alert-danger"><strong>🦴 Bone:</strong> Low bone density + DEXA overdue + VitD NEVER checked + PTH unknown. Fracture risk rising.</div>`;
+  h+=`<div class="alert alert-info"><strong>🛡 GTT Immune:</strong> AAV DNA, T-cell, Anti-AAV Ab — NEVER tested. Critical surveillance gap.</div>`;
+
+  // Charts
+  h+=`<div class="grid2"><div class="chart-box"><div class="chart-title">🫀 ALT + GGT + Steroid Dose</div><canvas id="cmd_liver" height="140"></canvas></div>`;
+  h+=`<div class="chart-box"><div class="chart-title">💪 NSAA Progression + Steroid</div><canvas id="cmd_motor" height="140"></canvas></div></div>`;
+
+  // L2/L3
+  h+=`<div class="l2-panel"><div class="l2-label">L2 · PREDICTIVE INSIGHTS</div><strong>ALT:</strong> normalize in ~12 weeks. <strong>Bone:</strong> fracture risk ↑4%/month without VitD. <strong>NSAA:</strong> projected 32/34 at 12 months (85% confidence). <strong>Cardiac:</strong> trajectory unknown without Echo.</div>`;
+  h+=`<div class="l3-panel"><div class="l3-label">L3 · RECOMMENDED ACTIONS</div>Order: VitD, PTH, DEXA, HbA1C, BNP, AAV DNA, T-cell, Anti-AAV Ab. Schedule: Echo, PFTs. <span class="approve-btn">Approve All Orders</span></div>`;
+
+  c.innerHTML=h;
+  makeChart('cmd_liver',['ALT','GGT']);
+  setTimeout(()=>{
+    try{
+      const el=document.getElementById('cmd_motor');if(!el)return;
+      if(Chart.getChart(el))Chart.getChart(el).destroy();
+      new Chart(el,{type:'bar',data:{labels:['Baseline\n(Pred 20mg)','3 months\n(Pred 28mg)','6 months\n(Pred 19.5mg)'],datasets:[{label:'NSAA Score',data:[24,25,30],backgroundColor:['#3A4F72','#FF9F43','#00D9A6'],borderRadius:6,barThickness:40}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5A7094',font:{size:9}},grid:{color:'#1A254020'}},y:{max:34,ticks:{color:'#5A7094',font:{size:9}},grid:{color:'#1A254040'}}}}});
+    }catch(e){console.error(e)}
+  },150);
+}
+
+/* ═══════════════════════════════════════════
+   2. PATIENT REGISTRY
+   ═══════════════════════════════════════════ */
+function renderRegistry(c){
+  let h=`<div class="title">Patient Registry</div><div class="subtitle">6 DMD Gene Therapy Patients — Click any patient to load</div>`;
+  PATIENTS.forEach(p=>{
+    h+=`<div class="patient-row" onclick="selectPatient(${p.id})"><div class="patient-id" style="background:${p.c}15;color:${p.c}">${p.id}</div><div class="patient-info"><div class="patient-name">Patient ${p.id} <span style="font-size:9px;padding:2px 6px;border-radius:4px;background:${p.c}15;color:${p.c};font-weight:700">${p.st}</span></div><div class="patient-detail">${p.ex} · Age ${p.age} · GTT ${p.gtt} · ${p.gen}<br>Comorbidities: ${p.co}</div></div></div>`;
+  });
+  h+=`<div class="grid3" style="margin-top:10px">
+    <div class="metric" style="text-align:center"><div class="metric-label">Total Patients</div><div class="metric-val green">6</div></div>
+    <div class="metric" style="text-align:center"><div class="metric-label">GTT Completed</div><div class="metric-val blue">4</div><div style="font-size:10px;color:#5A7094">P104, P105 early stage</div></div>
+    <div class="metric" style="text-align:center"><div class="metric-label">Critical Events</div><div class="metric-val red">3</div><div style="font-size:10px;color:#5A7094">P102 ALT 1455 · P103 ALT 1977 · P100 Trop 79</div></div>
+  </div>`;
+  c.innerHTML=h;
+}
+
+/* ═══════════════════════════════════════════
+   3. BIOMARKER INTELLIGENCE
+   ═══════════════════════════════════════════ */
+function renderBiomarkers(c){
+  let h=`<div class="title">Biomarker Intelligence — All 31 Labs</div><div class="subtitle">Click any row in the heatmap for full drill-down with L1 Observations + L2 Predictions + L3 Actions</div>`;
+
+  // Stats
+  h+=`<div class="grid4" style="margin-bottom:10px">
+    <div class="metric" style="border-left:3px solid #00D9A6;text-align:center"><div class="metric-val green" style="font-size:20px">6</div><div class="metric-label">Tracked</div></div>
+    <div class="metric" style="border-left:3px solid #FF9F43;text-align:center"><div class="metric-val orange" style="font-size:20px">3</div><div class="metric-label">Partial</div></div>
+    <div class="metric" style="border-left:3px solid #FF5A6E;text-align:center"><div class="metric-val red" style="font-size:20px">22</div><div class="metric-label">Not Tracked</div></div>
+    <div class="metric" style="border-left:3px solid #3B8BF5;text-align:center"><div class="metric-val blue" style="font-size:20px">4</div><div class="metric-label">GTT-Specific</div></div>
+  </div>`;
+
+  // Heatmap
+  const tracked=[], untracked=[];
+  Object.entries(LABS).forEach(([k,L])=>{(L.d.some(v=>typeof v==='number')?tracked:untracked).push([k,L])});
+
+  h+=`<div class="card"><div class="chart-title">Safety Lab Heatmap — P100 (click any row)</div><div class="heatmap"><table><thead><tr><th style="text-align:left">Biomarker</th><th>Ref</th>`;
+  TP_SHORT.forEach(t=>h+=`<th>${t}</th>`);
+  h+=`<th>Organ</th><th>Dimension</th></tr></thead><tbody>`;
+
+  tracked.forEach(([k,L])=>{
+    h+=`<tr onclick="drillLab('${k}')">`;
+    h+=`<td style="text-align:left;font-weight:700;color:#00D9A6">${k} ▸</td><td style="color:#5A7094">${L.ref}</td>`;
+    TP_IDX.forEach(i=>{const v=L.d[i];
+      if(v===null||v===undefined) h+=`<td><span style="color:#3A4F72">—</span></td>`;
+      else if(typeof v==='string') h+=`<td><span class="cell c-n">${v.substring(0,8)}</span></td>`;
+      else{const cls=v>L.ref*10?'c-x':v>L.ref*3?'c-h':v>L.ref?'c-e':'c-n';h+=`<td><span class="cell ${cls}">${v>9999?Math.round(v/1000)+'K':v}</span></td>`}
+    });
+    h+=`<td>${L.organ}</td><td style="color:#5A7094">${L.dim.split('/')[0]}</td></tr>`;
+  });
+
+  h+=`<tr><td colspan="${TP_SHORT.length+4}" style="padding:8px;color:#FF5A6E;font-weight:700;font-size:10px;background:#FF5A6E10;text-align:center">❌ ${untracked.length} BIOMARKERS NOT TRACKED (click for details + auto-order)</td></tr>`;
+
+  untracked.forEach(([k,L])=>{
+    h+=`<tr onclick="drillLab('${k}')" style="color:#3A4F72"><td style="text-align:left;font-weight:600">${k} ▸</td><td>${L.ref}</td>`;
+    TP_IDX.forEach(()=>h+=`<td>—</td>`);
+    h+=`<td>${L.organ}</td><td>${L.dim.split('/')[0]}</td></tr>`;
+  });
+  h+=`</tbody></table></div></div>`;
+
+  h+=`<div id="drillTarget"></div>`;
+  h+=`<div class="chart-box"><div class="chart-title">Cohort ALT Recovery Comparison</div><canvas id="bio_cohort" height="160"></canvas></div>`;
+  c.innerHTML=h;
+
+  setTimeout(()=>{
+    try{
+      const el=document.getElementById('bio_cohort');if(!el)return;
+      if(Chart.getChart(el))Chart.getChart(el).destroy();
+      new Chart(el,{type:'line',data:{labels:TP_SHORT,datasets:[
+        {label:'P100',data:[616,416,338,191,132,138,115,145],borderColor:'#00D9A6',tension:.3,pointRadius:3,borderWidth:2},
+        {label:'P101',data:[604,414,471,409,805,313,null,426],borderColor:'#FF9F43',tension:.3,pointRadius:3,borderWidth:2},
+        {label:'P102',data:[254,463,351,420,1032,1455,950,null],borderColor:'#FF5A6E',tension:.3,pointRadius:3,borderWidth:2},
+        {label:'P103',data:[436,624,330,1241,1977,null,null,null],borderColor:'#E060A0',tension:.3,pointRadius:3,borderWidth:2},
+      ]},options:{responsive:true,plugins:{legend:{labels:{color:'#5A7094',font:{family:'JetBrains Mono',size:9}}}},scales:{x:{ticks:{color:'#5A7094',font:{size:9}},grid:{color:'#1A254020'}},y:{ticks:{color:'#5A7094',font:{size:9}},grid:{color:'#1A254040'}}}}});
+    }catch(e){console.error(e)}
+  },150);
+}
+
+function drillLab(key){
+  const L=LABS[key]; if(!L)return;
+  const t=document.getElementById('drillTarget');
+  const nums=L.d.filter(v=>typeof v==='number');
+  const has=nums.length>0;
+
+  let h=`<div class="card" style="border-left:3px solid ${has?'#00D9A6':'#FF5A6E'}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="font-size:16px;font-weight:700">${L.organ} ${key}</div><div style="font-size:11px;color:#5A7094;background:#111B2E;padding:4px 10px;border-radius:6px">Ref: ${L.ref} ${L.unit} · ${L.cat}</div></div>`;
+
+  if(has){
+    const base=nums[0],curr=nums[nums.length-1],peak=Math.max(...nums),low=Math.min(...nums);
+    const pct=base?Math.round((1-curr/base)*100):0;
+    h+=`<div class="grid5" style="margin-bottom:8px">
+      <div class="metric"><div class="metric-label">BASELINE</div><div class="metric-val red">${base}</div></div>
+      <div class="metric"><div class="metric-label">CURRENT</div><div class="metric-val ${pct>0?'green':'orange'}">${curr}</div><div class="metric-trend ${pct>0?'green':'orange'}">${pct>0?'↓'+pct+'%':'↑'+Math.abs(pct)+'%'}</div></div>
+      <div class="metric"><div class="metric-label">PEAK</div><div class="metric-val red">${peak}</div></div>
+      <div class="metric"><div class="metric-label">LOWEST</div><div class="metric-val green">${low}</div></div>
+      <div class="metric"><div class="metric-label">TIMEPOINTS</div><div class="metric-val blue">${nums.length}</div></div>
+    </div>`;
+    h+=`<div class="chart-box" style="margin-bottom:8px"><div class="chart-title">${key} Trend + Steroid Dose Overlay</div><canvas id="drill_${key}" height="140"></canvas></div>`;
+  } else {
+    h+=`<div style="padding:24px;text-align:center;background:#FF5A6E10;border-radius:8px;margin-bottom:8px"><div style="font-size:24px;margin-bottom:4px">❌</div><div style="font-size:14px;font-weight:700;color:#FF5A6E">NO DATA — Never Measured</div><div style="font-size:11px;color:#8AA0C0;margin-top:4px">This biomarker has never been ordered for Patient 100</div></div>`;
+  }
+
+  h+=`<div class="obs-box"><div class="obs-label">🤖 L1 · OBSERVATIONS</div><div class="obs-text">${L.obs}</div></div>`;
+  h+=`<div class="l2-panel"><div class="l2-label">L2 · PREDICTIONS</div>${L.l2}</div>`;
+  h+=`<div class="l3-panel"><div class="l3-label">L3 · AGENTIC</div>${L.l3} ${L.l3.includes('[Approve]')?'<span class="approve-btn">Approve</span>':''}</div>`;
+  h+=`</div>`;
+  t.innerHTML=h;
+  t.scrollIntoView({behavior:'smooth'});
+  if(has) makeChart('drill_'+key,[key]);
+}
+
+/* ═══════════════════════════════════════════
+   4. GTT SAFETY MODULE
+   ═══════════════════════════════════════════ */
+function renderSafety(c){
+  const monitors=[
+    {n:'🫀 Hepatotoxicity',st:'RESOLVED',sc:'green',checks:[
+      {n:'ALT',v:'145 U/L',s:'2.6× ULN',sc:'orange',bg:'#00D9A612'},{n:'ALT Trend',v:'↓ declining',s:'GOOD',sc:'green',bg:'#00D9A612'},
+      {n:'GGT (cholestatic?)',v:'9 (normal)',s:'NO',sc:'green',bg:'#00D9A612'},
+      {n:'Bilirubin',v:'— never measured',s:'GAP',sc:'red',bg:'#FF5A6E10'},
+      {n:'Albumin',v:'— never measured',s:'GAP',sc:'red',bg:'#FF5A6E10'},
+      {n:'PT/INR',v:'— never measured',s:'GAP',sc:'red',bg:'#FF5A6E10'}],
+    l2:'ALT predicted to normalize in ~12 weeks. <5% cholestatic progression risk.',
+    l3:'Auto-order Bilirubin + Albumin + PT/INR to fill safety gaps.'},
+    {n:'❤️ Myocarditis',st:'RESOLVED',sc:'green',checks:[
+      {n:'Troponin (current)',v:'4 ng/L',s:'NORMAL',sc:'green',bg:'#00D9A612'},
+      {n:'Peak Troponin',v:'79 at SL12',s:'RESOLVED',sc:'green',bg:'#FF9F4315'},
+      {n:'BNP',v:'— never ordered',s:'GAP',sc:'red',bg:'#FF5A6E10'},
+      {n:'ECG / Echo',v:'— never done',s:'GAP',sc:'red',bg:'#FF5A6E10'}],
+    l2:'90% probability no recurrence. Delayed spike pattern atypical.',
+    l3:'Schedule Echo within 2 weeks. Order BNP.'},
+    {n:'🛡 TMA (Cross-Organ)',st:'NOT DETECTED',sc:'green',checks:[
+      {n:'↑ Troponin',v:'4 (normal)',s:'OK',sc:'green',bg:'#00D9A612'},
+      {n:'↓ Platelets',v:'275K (normal)',s:'OK',sc:'green',bg:'#00D9A612'},
+      {n:'↑ LDH',v:'— never measured',s:'GAP',sc:'red',bg:'#FF5A6E10'},
+      {n:'↓ Complement C3/C4',v:'— never measured',s:'GAP',sc:'red',bg:'#FF5A6E10'}],
+    l2:'PLT stable during Trop spike → rules out TMA. But incomplete without LDH/complement.',
+    l3:'Order LDH + C3 + C4 to complete TMA assessment.'},
+    {n:'🔬 Immune Rejection',st:'UNKNOWN',sc:'red',checks:[
+      {n:'AAV Vector DNA',v:'never tested',s:'❌',sc:'red',bg:'#FF5A6E10'},
+      {n:'T-cell Response',v:'never tested',s:'❌',sc:'red',bg:'#FF5A6E10'},
+      {n:'Anti-AAV Antibodies',v:'never tested',s:'❌',sc:'red',bg:'#FF5A6E10'}],
+    l2:'CANNOT ASSESS immune rejection. Single largest data gap in this patient.',
+    l3:'⚡ CRITICAL: Order all 3 GTT immune labs immediately.'},
+    {n:'💊 Steroid Toxicity',st:'INCOMPLETE',sc:'orange',checks:[
+      {n:'🦴 DEXA Bone Density',v:'Low density flagged',s:'OVERDUE',sc:'red',bg:'#FF9F4315'},
+      {n:'🦴 Vitamin D',v:'never checked',s:'❌',sc:'red',bg:'#FF5A6E10'},
+      {n:'🧪 HbA1C',v:'never tested',s:'❌',sc:'red',bg:'#FF5A6E10'},
+      {n:'🧪 Lipid Panel',v:'never tested',s:'❌',sc:'red',bg:'#FF5A6E10'},
+      {n:'💊 Steroid Switch',v:'Vamorolone 3/15/24',s:'✓ DONE',sc:'green',bg:'#00D9A612'}],
+    l2:'35% probability HbA1C >5.7%. Fracture risk ↑4%/month without VitD.',
+    l3:'Order complete bone panel + HbA1C + lipids + schedule DEXA.'},
+  ];
+
+  let h=`<div class="title">Gene Therapy Safety Module</div><div class="subtitle">5 Adverse Event Monitors with L2 Predictions + L3 Actions</div>`;
+  const borders=['#FF5A6E','#FF9F43','#3B8BF5','#A57BFF','#E060A0'];
+  monitors.forEach((m,i)=>{
+    h+=`<div class="safety-card" style="border-left:4px solid ${borders[i]}"><div class="safety-header"><div class="safety-title">${m.n}</div><div class="safety-badge" style="color:var(--${m.sc});background:${m.sc==='green'?'#00D9A612':m.sc==='red'?'#FF5A6E12':'#FF9F4312'}">${m.st}</div></div>`;
+    m.checks.forEach(ck=>{h+=`<div class="check-row" style="background:${ck.bg}"><div class="check-name">${ck.n}</div><div class="check-val" style="color:var(--${ck.sc})">${ck.v}</div><div class="check-status" style="color:var(--${ck.sc})">${ck.s}</div></div>`});
+    h+=`<div class="l2-panel"><div class="l2-label">L2</div>${m.l2}</div>`;
+    h+=`<div class="l3-panel"><div class="l3-label">L3</div>${m.l3} <span class="approve-btn">Approve</span></div></div>`;
+  });
+  c.innerHTML=h;
+}
+
+/* ═══════════════════════════════════════════
+   5. FUNCTIONAL ASSESSMENT
+   ═══════════════════════════════════════════ */
+function renderFunctional(c){
+  let h=`<div class="title">Functional Assessment & Motor Intelligence</div><div class="subtitle">Clinical assessments + wearable sensor data · Steroid overlay on all metrics</div>`;
+
+  h+=`<div style="font-size:11px;font-weight:600;color:#5A7094;margin-bottom:6px">CLINICAL MOTOR ASSESSMENTS</div>`;
+  h+=`<div class="grid4" style="margin-bottom:10px">
+    <div class="metric"><div class="metric-label">NSAA</div><div class="metric-row"><div class="metric-val green">30</div><div class="metric-unit">/34</div></div><div class="metric-compare">Cohort: 21 · Baseline: 24</div><div class="metric-trend green">↑ +25% from baseline</div></div>
+    <div class="metric"><div class="metric-label">6MWT</div><div class="metric-row"><div class="metric-val green">467</div><div class="metric-unit">m</div></div><div class="metric-compare">Cohort: 312m · Baseline: 403m</div><div class="metric-trend green">↑ +16%</div></div>
+    <div class="metric"><div class="metric-label">Time to Stand</div><div class="metric-row"><div class="metric-val green">2.97</div><div class="metric-unit">sec</div></div><div class="metric-compare">Baseline: 3.7s</div><div class="metric-trend green">↓ 20% faster</div></div>
+    <div class="metric"><div class="metric-label">10m Walk/Run</div><div class="metric-row"><div class="metric-val green">3.5</div><div class="metric-unit">sec</div></div><div class="metric-compare">Baseline: 4.2s</div><div class="metric-trend green">↓ 17% faster</div></div>
+  </div>`;
+
+  h+=`<div style="font-size:11px;font-weight:600;color:#5A7094;margin-bottom:6px">SENSOR / WEARABLE GAIT METRICS</div>`;
+  h+=`<div class="grid4" style="margin-bottom:10px">
+    <div class="metric"><div class="metric-label">Stride Length</div><div class="metric-row"><div class="metric-val blue">52</div><div class="metric-unit">cm</div></div><div class="metric-compare">Cohort: 59cm</div></div>
+    <div class="metric"><div class="metric-label">Walking Speed</div><div class="metric-row"><div class="metric-val blue">0.84</div><div class="metric-unit">m/s</div></div><div class="metric-compare">Cohort: 0.92</div></div>
+    <div class="metric"><div class="metric-label">Step Symmetry</div><div class="metric-row"><div class="metric-val orange">0.82</div><div class="metric-unit">/1</div></div><div class="metric-trend orange">⚠ Left-side asymmetry</div></div>
+    <div class="metric"><div class="metric-label">Balance / Sway</div><div class="metric-row"><div class="metric-val blue">2.7</div><div class="metric-unit">°</div></div><div class="metric-compare">Cohort: 2.3°</div></div>
+  </div>`;
+
+  h+=`<div class="chart-box"><div class="chart-title">NSAA Trajectory + Steroid + Cohort + Natural History</div><canvas id="func_nsaa" height="160"></canvas></div>`;
+  h+=`<div class="l2-panel"><div class="l2-label">L2 · THERAPY ATTRIBUTION</div>NSAA gain of +6 points happened while steroids DECREASED (28→19.5mg). If steroid-driven, NSAA should have dropped during taper. <strong style="color:#00D9A6">Conclusion: ~72% attributable to gene therapy, ~28% steroid residual.</strong> Projected: 32/34 at 12 months (85% CI). Step symmetry 0.82 = early L-side decline signal.</div>`;
+  h+=`<div class="l3-panel"><div class="l3-label">L3 · ACTIONS</div>Auto-trigger early NSAA if sensor gait declines >2 SD. Update PT: targeted L-leg strengthening. Generate FDA endpoint report. <span class="approve-btn">Generate Report</span></div>`;
+  c.innerHTML=h;
+
+  setTimeout(()=>{
+    try{
+      const el=document.getElementById('func_nsaa');if(!el)return;
+      new Chart(el,{type:'line',data:{labels:['Baseline','3 months','6 months','9m (pred)','12m (pred)'],datasets:[
+        {label:'P100 NSAA',data:[24,25,30,31,32],borderColor:'#00D9A6',backgroundColor:'#00D9A615',tension:.3,pointRadius:4,borderWidth:2.5,fill:true},
+        {label:'Cohort Median',data:[21,21,22,22,22],borderColor:'#5A7094',borderDash:[4,4],tension:.3,pointRadius:2,borderWidth:1.5},
+        {label:'Natural History (untreated)',data:[24,23,22,20,18],borderColor:'#FF5A6E',borderDash:[6,4],tension:.3,pointRadius:2,borderWidth:1.5},
+        {label:'Pred (mg)',data:[20,28,19.5,null,null],borderColor:'#E060A0',borderDash:[3,3],tension:.3,pointRadius:2,yAxisID:'y1',borderWidth:1.5},
+      ]},options:{responsive:true,plugins:{legend:{labels:{color:'#5A7094',font:{family:'JetBrains Mono',size:9}}}},scales:{x:{ticks:{color:'#5A7094',font:{size:9}},grid:{color:'#1A254020'}},y:{max:34,ticks:{color:'#5A7094',font:{size:9}},grid:{color:'#1A254040'}},y1:{position:'right',ticks:{color:'#E060A0',font:{size:9}},grid:{drawOnChartArea:false}}}}});
+    }catch(e){console.error(e)}
+  },150);
+}
+
+/* ═══════════════════════════════════════════
+   6. ORGAN DEEP DIVES
+   ═══════════════════════════════════════════ */
+function renderOrganList(c){
+  let h=`<div class="title">Organ Deep Dives</div><div class="subtitle">Select an organ for full 6-dimension analysis with L2/L3 intelligence</div>`;
+  h+=`<div class="organ-grid">`;
+  ORGANS.forEach(o=>{h+=`<div class="organ-card" onclick="showOrgan('${o.k}')"><div class="organ-icon">${o.i}</div><div class="organ-name">${o.n}</div><div class="organ-score" style="color:${o.c}">${o.s||'?'} · ${o.st}</div><div class="organ-bar"><div class="organ-fill" style="width:${o.s||5}%;background:${o.c}"></div></div></div>`});
+  h+=`</div>`;
+  c.innerHTML=h;
+}
+
+function showOrgan(k){
+  const o=ORGANS.find(x=>x.k===k); if(!o)return;
+  const c=document.getElementById('content');
+  const dims=Object.entries(o.dimData);
+
+  let h=`<button class="back-btn" onclick="goTo('cmd')">← Back to Command Center</button>`;
+  h+=`<div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><div style="font-size:36px;width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:${o.c}12">${o.i}</div><div style="flex:1"><div style="font-size:18px;font-weight:700">${o.n}</div><div style="font-size:12px;color:#8AA0C0;margin-top:2px">Score: ${o.s} · ${o.st} · ${dims.length} dimensions · ${o.labs.length} biomarkers</div></div><div style="text-align:right"><div style="font-size:10px;color:#5A7094">Labs tracked</div><div style="font-size:20px;font-weight:800;font-family:'JetBrains Mono';color:${o.labs.filter(l=>LABS[l]&&LABS[l].d.some(v=>typeof v==='number')).length>0?'#00D9A6':'#FF5A6E'}">${o.labs.filter(l=>LABS[l]&&LABS[l].d.some(v=>typeof v==='number')).length}/${o.labs.length}</div></div></div>`;
+
+  // Dimension tabs
+  h+=`<div class="dim-tabs">${dims.map(([dk],i)=>`<button class="dim-tab ${i===0?'active':''}" onclick="switchDim(this,'dim_${k}_${i}')">${dk}</button>`).join('')}</div>`;
+
+  dims.forEach(([dk,content],i)=>{
+    h+=`<div class="dim-content ${i===0?'active':''}" id="dim_${k}_${i}"><div class="card" style="border-left:3px solid ${o.c}"><div style="font-size:13px;font-weight:600;margin-bottom:6px">${dk}</div><div style="font-size:11px;color:#8AA0C0;line-height:1.7">${content}</div></div></div>`;
+  });
+
+  // Chart
+  if(o.chartLabs.length>0){
+    h+=`<div class="chart-box"><div class="chart-title">${o.chartLabs.join(' + ')} + Steroid Dose Overlay</div><canvas id="organ_chart_${k}" height="150"></canvas></div>`;
+  }
+
+  // L2/L3
+  h+=`<div class="l2-panel"><div class="l2-label">L2 · PREDICTIVE INTELLIGENCE</div>${o.l2}</div>`;
+  h+=`<div class="l3-panel"><div class="l3-label">L3 · AGENTIC RECOMMENDATIONS</div>${o.l3} <span class="approve-btn">Approve</span></div>`;
+
+  // Lab drill-downs for this organ
+  h+=`<div style="font-size:13px;font-weight:700;color:#5A7094;margin:14px 0 8px">${o.i} Biomarkers in This Organ</div>`;
+  o.labs.forEach(lk=>{
+    const L=LABS[lk]; if(!L)return;
+    const nums=L.d.filter(v=>typeof v==='number');
+    const has=nums.length>0;
+    h+=`<div class="card" style="border-left:3px solid ${has?'#00D9A6':'#FF5A6E'}"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div style="font-size:14px;font-weight:700">${L.organ} ${lk}</div><div style="font-size:10px;color:#5A7094">${L.ref} ${L.unit} · ${has?nums.length+' timepoints':'❌ NO DATA'}</div></div>`;
+    if(has){
+      const base=nums[0],curr=nums[nums.length-1],pct=base?Math.round((1-curr/base)*100):0;
+      h+=`<div class="grid4" style="margin-bottom:6px">
+        <div class="metric"><div class="metric-label">Baseline</div><div class="metric-val red" style="font-size:16px">${base}</div></div>
+        <div class="metric"><div class="metric-label">Current</div><div class="metric-val ${pct>0?'green':'orange'}" style="font-size:16px">${curr}</div><div class="metric-trend ${pct>0?'green':'orange'}">${pct>0?'↓'+pct+'%':'↑'+Math.abs(pct)+'%'}</div></div>
+        <div class="metric"><div class="metric-label">Peak</div><div class="metric-val red" style="font-size:16px">${Math.max(...nums)}</div></div>
+        <div class="metric"><div class="metric-label">Lowest</div><div class="metric-val green" style="font-size:16px">${Math.min(...nums)}</div></div>
+      </div>`;
+      h+=`<div class="chart-box"><canvas id="orglab_${lk}" height="120"></canvas></div>`;
+    } else {
+      h+=`<div style="padding:16px;text-align:center;background:#FF5A6E10;border-radius:8px;margin-bottom:6px"><div style="font-size:16px">❌</div><div style="font-size:12px;font-weight:600;color:#FF5A6E">Not Tracked — Never Measured</div></div>`;
+    }
+    h+=`<div class="obs-box"><div class="obs-label">OBSERVATIONS</div><div class="obs-text">${L.obs}</div></div>`;
+    h+=`<div class="l2-panel"><div class="l2-label">L2</div>${L.l2}</div>`;
+    h+=`<div class="l3-panel"><div class="l3-label">L3</div>${L.l3} ${L.l3.includes('[Approve]')?'<span class="approve-btn">Approve</span>':''}</div>`;
+    h+=`</div>`;
+  });
+
+  c.innerHTML=h;
+  c.scrollTop=0;
+  if(o.chartLabs.length>0) makeChart('organ_chart_'+k, o.chartLabs);
+  o.labs.forEach(lk=>{const L=LABS[lk];if(L&&L.d.some(v=>typeof v==='number'))makeChart('orglab_'+lk,[lk])});
+}
+
+function switchDim(btn,id){
+  btn.parentElement.querySelectorAll('.dim-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const parent=btn.closest('.content')||document;
+  parent.querySelectorAll('.dim-content').forEach(d=>d.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* ═══════════════════════════════════════════
+   7-11. REMAINING SCREENS
+   ═══════════════════════════════════════════ */
+function renderMeds(c){
+  let h=`<div class="title">Medication Intelligence</div><div class="subtitle">Full steroid timeline + cumulative exposure + confounder analysis</div>`;
+  h+=`<div class="grid3" style="margin-bottom:10px">
+    <div class="metric"><div class="metric-label">Current Regimen</div><div class="metric-val pink" style="font-size:18px">Vamorolone</div><div style="font-size:11px;color:#8AA0C0">56mg daily · Since 3/15/24</div></div>
+    <div class="metric"><div class="metric-label">Previous</div><div class="metric-val muted" style="font-size:18px">Prednisone</div><div style="font-size:11px;color:#8AA0C0">20→28→19.5mg · Aug23–Mar24</div></div>
+    <div class="metric"><div class="metric-label">Cumulative Exposure</div><div class="metric-val orange" style="font-size:18px">~4,200mg</div><div style="font-size:11px;color:#8AA0C0">prednisone-equivalent</div></div>
+  </div>`;
+  h+=`<div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:8px">Dose Timeline — P100</div>
+    <div style="font-size:11px;color:#8AA0C0;line-height:2">
+    <div style="padding:6px 10px;background:#111B2E;border-radius:6px;margin-bottom:3px"><strong>Pre-GTT:</strong> Prednisone 20mg baseline</div>
+    <div style="padding:6px 10px;background:#111B2E;border-radius:6px;margin-bottom:3px"><strong>Aug 7, 2023:</strong> ↑ Prednisone to 28mg (pre-GTT immunosuppression loading)</div>
+    <div style="padding:6px 10px;background:#FF9F4310;border-radius:6px;margin-bottom:3px"><strong>Oct 23, 2023:</strong> ↓ Prednisone to 19.5mg (taper) — <span class="orange">ALT rebound at SL9-10</span></div>
+    <div style="padding:6px 10px;background:#00D9A610;border-radius:6px"><strong>Mar 15, 2024:</strong> → <span class="green">Switched to Vamorolone 56mg (bone-sparing steroid)</span></div>
+    </div></div>`;
+  h+=`<div class="chart-box"><div class="chart-title">All Labs + Steroid Dose Overlay</div><canvas id="meds_chart" height="150"></canvas></div>`;
+  h+=`<div class="l2-panel"><div class="l2-label">L2</div>At ~4200mg cumulative: 35% HbA1C >5.7, bone density loss accelerating. Vamorolone expected to reduce bone loss by ~40%.</div>`;
+  h+=`<div class="l3-panel"><div class="l3-label">L3</div>Order HbA1C + DEXA to establish Vamorolone baseline. Schedule 6-month bone follow-up. <span class="approve-btn">Approve</span></div>`;
+  c.innerHTML=h;
+  makeChart('meds_chart',['ALT','Troponin']);
+}
+
+function renderVideo(c){
+  c.innerHTML=`<div class="title">Functional Video AI</div><div class="subtitle">Upload → AI scores NSAA activities → detects compensatory patterns</div>
+  <div class="grid2">
+    <div class="card"><div style="font-size:13px;font-weight:600;margin-bottom:8px">NSAA Video Breakdown — P100 (6m)</div>
+    <div style="display:flex;gap:12px"><div style="text-align:center;flex-shrink:0"><div style="width:60px;height:60px;border-radius:50%;border:3px solid #00D9A6;display:flex;align-items:center;justify-content:center;margin:0 auto 4px"><div style="font-size:22px;font-weight:800;font-family:'JetBrains Mono';color:#00D9A6">30</div></div><div style="font-size:9px;color:#00D9A6">88th percentile</div></div>
+    <div style="flex:1;font-size:11px">
+      <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #1A2540"><span>Sit-to-Stand</span><span class="green" style="font-weight:700">2/2</span></div>
+      <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #1A2540"><span>Walk 10m</span><span class="green" style="font-weight:700">2/2</span></div>
+      <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #1A2540"><span>Stair Climb</span><span class="orange" style="font-weight:700">1/2</span></div>
+      <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #1A2540"><span>Stand 1-Leg (L)</span><span class="orange" style="font-weight:700">1/2</span></div>
+      <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #1A2540"><span>Hop (L)</span><span class="orange" style="font-weight:700">1/2</span></div>
+      <div style="display:flex;justify-content:space-between;padding:4px 0"><span>Run 10m</span><span class="green" style="font-weight:700">2/2</span></div>
+    </div></div></div>
+    <div class="card"><div style="font-size:13px;font-weight:600;margin-bottom:8px">Upload + Multi-Provider Notes</div>
+      <div style="border:2px dashed #1A2540;border-radius:10px;padding:20px;text-align:center;background:#0B1120;margin-bottom:8px"><div style="font-size:28px;margin-bottom:4px">🎥</div><div style="font-size:12px;font-weight:600">Drop video or click to upload</div></div>
+      <div style="font-size:10px;color:#8AA0C0;padding:6px 8px;background:#111B2E;border-radius:6px;margin-bottom:4px;line-height:1.5"><strong class="blue">Dr. Castro:</strong> Compensatory arm use during sit-to-stand. Mild Gowers'.</div>
+      <div style="font-size:10px;color:#8AA0C0;padding:6px 8px;background:#111B2E;border-radius:6px;margin-bottom:4px;line-height:1.5"><strong class="pink">PT:</strong> Left-side asymmetry worsening. Update home exercise plan.</div>
+      <div style="font-size:10px;color:#8AA0C0;padding:6px 8px;background:#A57BFF12;border-radius:6px;line-height:1.5"><strong class="purple">🤖 AI:</strong> 14% slower transition vs Jan. Step symmetry 0.82 declining. Consistent with L-side subscores.</div>
+    </div>
+  </div>
+  <div class="l2-panel"><div class="l2-label">L2</div>Gowers' progression: predict full Gowers' in ~6 months if L-side continues declining.</div>
+  <div class="l3-panel"><div class="l3-label">L3</div>Auto-flag for PT review. Enable home video auto-scoring. <span class="approve-btn">Enable</span></div>`;
+}
+
+function renderTimeline(c){
+  const events=[
+    {d:'Jul 1, 2022',e:'🧬 Diagnosis',s:'Age 5 · Exon 41 nonsense variant',bg:'#0E1729',bc:'#1A2540',tc:'#8AA0C0'},
+    {d:'Aug 3, 2023',e:'💪 Baseline Motor',s:'NSAA 24 · TTS 3.7s · Pred 20mg',bg:'#0E1729',bc:'#1A2540',tc:'#8AA0C0'},
+    {d:'Aug 18, 2023',e:'💉 GTT Day 0',s:'Gene therapy administered. Pred ↑28mg.',bg:'#3B8BF512',bc:'#3B8BF525',tc:'#3B8BF5'},
+    {d:'Aug–Oct 2023',e:'📉 ALT Recovery',s:'616→132 over 8 weeks. GGT stable.',bg:'#00D9A610',bc:'#00D9A620',tc:'#00D9A6'},
+    {d:'Oct 23, 2023',e:'💊 Steroid Taper',s:'Pred 28→19.5mg. ALT rebound SL9.',bg:'#FF9F4310',bc:'#FF9F4320',tc:'#FF9F43'},
+    {d:'Nov 21, 2023',e:'❤️ Troponin Spike',s:'SL12: Trop 79 (5.6× ULN). Delayed.',bg:'#FF5A6E10',bc:'#FF5A6E20',tc:'#FF5A6E'},
+    {d:'Nov 30, 2023',e:'💪 3m Motor',s:'NSAA 25. 6MWT 467m (+16%).',bg:'#00D9A610',bc:'#00D9A620',tc:'#00D9A6'},
+    {d:'Feb 8, 2024',e:'💪 6m Motor',s:'NSAA 30! CK ↓87%. Trop resolved.',bg:'#00D9A610',bc:'#00D9A620',tc:'#00D9A6'},
+    {d:'Mar 15, 2024',e:'💊 Vamorolone',s:'Switch to 56mg. Bone-sparing.',bg:'#A57BFF10',bc:'#A57BFF20',tc:'#E060A0'},
+    {d:'Feb 2024',e:'🦴 Low Bone Density',s:'NEW comorbidity. All bone tests missing.',bg:'#FF5A6E10',bc:'#FF5A6E20',tc:'#FF5A6E'},
+  ];
+  let h=`<div class="title">Longitudinal Timeline</div><div class="subtitle">P100 — GTT-Anchored Event History</div>`;
+  h+=`<div class="timeline">${events.map(e=>`<div class="tl-card" style="background:${e.bg};border:1px solid ${e.bc}"><div class="tl-date" style="color:${e.tc}">${e.d}</div><div class="tl-event">${e.e}</div><div class="tl-desc" style="color:#8AA0C0">${e.s}</div></div>`).join('')}</div>`;
+  h+=`<div class="l2-panel" style="margin-top:10px"><div class="l2-label">L2</div>Next predicted event: Bone intervention needed (~4 weeks). Echo overdue (~2 weeks). Next NSAA due ~March 2025.</div>`;
+  h+=`<div class="l3-panel"><div class="l3-label">L3</div>Auto-schedule bone panel + DEXA + Echo. Generate pre-visit summary. <span class="approve-btn">Schedule All</span></div>`;
+  c.innerHTML=h;
+}
+
+function renderDocs(c){
+  c.innerHTML=`<div class="title">Documents & Care Plan</div><div class="subtitle">Upload → Auto-Extract → Route to Organ × Dimension</div>
+  <div class="card" style="cursor:pointer;margin-bottom:4px"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:10px;font-weight:700;color:#00D9A6">CLINICAL NOTE</span><span style="font-size:10px;color:#5A7094">Feb 8, 2024</span></div><div style="font-size:11px;color:#8AA0C0;line-height:1.5">6-month post-GTT evaluation. NSAA 24→30. ALT normalized. Troponin resolved. Steroid switch to Vamorolone.</div><div style="display:flex;gap:4px;margin-top:4px"><span class="anomaly" style="background:#00D9A612;color:#00D9A6">💪 Response</span><span class="anomaly" style="background:#A57BFF12;color:#A57BFF">🦴 Meds</span></div></div>
+  <div class="card" style="cursor:pointer;margin-bottom:4px"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:10px;font-weight:700;color:#FF5A6E">LAB PDF · ANOMALY DETECTED</span><span style="font-size:10px;color:#5A7094">Nov 21, 2023</span></div><div style="font-size:11px;color:#8AA0C0">SL12 safety labs. Troponin 79 (5.6× ULN). Platelets stable (386) → not TMA.</div><div style="display:flex;gap:4px;margin-top:4px"><span class="anomaly" style="background:#FF5A6E12;color:#FF5A6E">❤️ Safety</span><span class="anomaly" style="background:#FF9F4312;color:#FF9F43">ANOMALY</span></div></div>
+  <div class="card" style="cursor:pointer;margin-bottom:4px"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:10px;font-weight:700;color:#A57BFF">GENETIC REPORT</span><span style="font-size:10px;color:#5A7094">Jul 1, 2022</span></div><div style="font-size:11px;color:#8AA0C0">Exon 41 c.5868G>A (p.Trp1956*) nonsense variant. Eligible for gene therapy.</div></div>
+  <div class="card"><div style="font-size:12px;font-weight:600;margin-bottom:4px">🤖 Document Intelligence</div><div style="font-size:11px;color:#8AA0C0">4 documents · 23 entities extracted · 18 auto-routed to organ × dimension · 2 anomalies flagged</div></div>
+  <div class="l3-panel" style="margin-top:8px"><div class="l3-label">L3 · AUTO-GENERATE REPORTS</div>FDA IND Safety Report <span class="approve-btn">Generate</span> IRB Continuing Review <span class="approve-btn">Generate</span> Sponsor Data Package <span class="approve-btn">Generate</span></div>`;
+}
+
+function renderChat(c){
+  c.innerHTML=`<div class="title">Ask AdiCare AI</div><div class="subtitle">Organ × Dimension × Lab × Medication — Aware Queries</div>
+  <div style="display:flex;flex-direction:column;height:calc(100vh - 140px)">
+    <div class="chat-suggest" id="chatSugg">
+      <button onclick="sendChat('Show P100 liver across all 6 dimensions')">Liver 6 dimensions</button>
+      <button onclick="sendChat('What tests are overdue for P100?')">Overdue tests</button>
+      <button onclick="sendChat('Which labs are not being tracked?')">Missing labs</button>
+      <button onclick="sendChat('Is NSAA improvement from GTT or steroids?')">NSAA attribution</button>
+      <button onclick="sendChat('Draft a care plan for P100 next visit')">Draft care plan</button>
+      <button onclick="sendChat('Compare cardiac safety across cohort')">Cardiac cohort</button>
+    </div>
+    <div id="chatMsgs" style="flex:1;display:flex;flex-direction:column;gap:6px;overflow-y:auto;margin-bottom:8px"></div>
+    <div style="display:flex;gap:6px"><input id="chatInput" style="flex:1;padding:8px 12px;border-radius:8px;background:#0E1729;border:1px solid #1A2540;color:#E0E6EF;font-size:12px;font-family:inherit;outline:none" placeholder="Ask about any organ, lab, medication..." onkeydown="if(event.key==='Enter')sendChat()"><button onclick="sendChat()" style="padding:0 16px;border-radius:8px;border:none;background:#00D9A6;color:#000;font-weight:700;font-size:12px">Send</button></div>
+  </div>`;
+}
+
+const CHAT_RESPONSES={
+  liver:'🫀 P100 LIVER — ALL 6 DIMENSIONS\n\n⚠️ SAFETY: ALT 616→145 (↓77%). GGT normal = immune-mediated, not cholestatic.\n✅ RESPONSE: Best recovery in cohort. Crossed <200 by SL5 (avg: SL8-9).\n💊 MEDS: Steroid taper 28→19.5mg caused SL9 rebound. GGT stable confirms steroid-related.\n🔮 RISK: GGT flat (6-11) = LOW cholestatic risk. P101 GGT 6→65 was the warning.\n📉 PROGRESSION: Baseline ALT partly CK-driven (17,461). Residual reflects muscle leakage.\n📋 PROTOCOL: 93% compliant. Ready for biweekly transition.\n\nL2: ALT normalize ~12 weeks. L3: Transition biweekly + order Bilirubin, Albumin.',
+  overdue:'📋 P100 — OVERDUE TESTS\n\n🔴 CRITICAL:\n  • DEXA bone density scan\n  • Vitamin D\n  • AAV Vector DNA\n  • T-cell Response\n  • Anti-AAV Antibodies\n\n🟡 DUE SOON:\n  • Echo (cardiac)\n  • PFTs (pulmonary)\n  • BNP\n  • HbA1C\n  • Lipid Panel\n\nL3: Auto-order package ready → [Approve All]',
+  missing:'🧪 22+ UNTRACKED BIOMARKERS\n\n🦴 Bone (7): VitD, Calcium, Phosphorus, PTH, CTX, ALP, Magnesium\n🧪 Endocrine (8): HbA1C, Insulin, Glucose, Testosterone, FSH, TSH/T4, Lipids, B12\n🫘 Renal (3): Cystatin C eGFR, BUN, Urine studies\n❤️ Cardiac: BNP\n💪 Muscle: Lactic Acid\n🫀 Liver: Albumin, Total Protein, ALP\n🛡 GTT-Specific (4): AAV DNA, T-cell, Anti-AAV Ab, Complement C3/C4\n\nOnly tracking 6 out of 31. Critical gaps in bone, endocrine, and GTT-immune.',
+  nsaa:'💪 NSAA: GENE THERAPY vs STEROIDS?\n\nP100: 24 → 25 (3m, Pred 28mg) → 30 (6m, Pred 19.5mg)\n\n+5 point gain happened WHILE steroids DECREASED (28→19.5mg).\nIf steroid-driven, NSAA should have DROPPED during taper.\n\nL2 Attribution Model:\n  • ~72% attributable to gene therapy\n  • ~28% steroid residual effect\n  • Confidence: HIGH (steroid dose inversely correlated)\n\nProjected: 32/34 at 12 months (85% CI).\nLoss of ambulation prediction: DEFERRED (trajectory improving).',
+  care:'📋 DRAFT CARE PLAN — P100 Next Visit\n\n1. ORDER: Vitamin D, PTH, Calcium, DEXA\n2. ORDER: HbA1C, fasting glucose, lipid panel\n3. ORDER: AAV DNA, T-cell, Anti-AAV Antibodies\n4. ORDER: BNP, LDH, C3/C4, Bilirubin, Albumin\n5. SCHEDULE: Echo (overdue)\n6. SCHEDULE: PFTs (establish baseline)\n7. ASSESS: NSAA + timed tests (due q3-6m)\n8. REVIEW: Vamorolone efficacy on bone markers\n9. MONITOR: ALT trend (expect normalization ~12wk)\n\nL3: [Approve & Send All Orders] [Modify] [Save Draft]',
+  cardiac:'❤️ COHORT CARDIAC SAFETY\n\nP100: Troponin 79 at SL12 → resolved to 4. Grade: B+\n  • Delayed spike (week 12, atypical)\n  • PLT stable → NOT TMA\n\nP103: Troponin 111. Most severe. Grade: C\nP101: Troponin 13 max. Mild. Grade: A\nP102: Troponin 152 PRE-GTT → 5 post. Grade: A-\n\nNo TMA detected in any patient (platelets stable during all spikes).\nAll patients missing: BNP, Echo follow-up.',
+};
+
+function sendChat(text){
+  const input=document.getElementById('chatInput');
+  const q=text||input.value;if(!q.trim())return;input.value='';
+  const sugg=document.getElementById('chatSugg');if(sugg)sugg.style.display='none';
+  const msgs=document.getElementById('chatMsgs');
+  msgs.innerHTML+=`<div class="chat-msg chat-user">${q}</div>`;
+  msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(()=>{
+    const ql=q.toLowerCase();
+    let r='I can analyze across all organs, dimensions, labs, and medications. Try asking about liver dimensions, cardiac safety, overdue tests, missing labs, NSAA attribution, or care plans.';
+    if(ql.includes('liver'))r=CHAT_RESPONSES.liver;
+    else if(ql.includes('overdue'))r=CHAT_RESPONSES.overdue;
+    else if(ql.includes('missing')||ql.includes('track'))r=CHAT_RESPONSES.missing;
+    else if(ql.includes('nsaa')||ql.includes('steroid')||ql.includes('gtt'))r=CHAT_RESPONSES.nsaa;
+    else if(ql.includes('care')||ql.includes('plan')||ql.includes('draft'))r=CHAT_RESPONSES.care;
+    else if(ql.includes('cardiac')||ql.includes('heart'))r=CHAT_RESPONSES.cardiac;
+    msgs.innerHTML+=`<div class="chat-msg chat-ai"><div style="font-size:8px;color:#00D9A6;font-weight:700;margin-bottom:3px;letter-spacing:1px">ADICARE AI</div>${r}</div>`;
+    msgs.scrollTop=msgs.scrollHeight;
+  },800);
+}
+
+/* ═══════════════════════════════════════════
+   PATIENT SELECTION
+   ═══════════════════════════════════════════ */
+function selectPatient(id){
+  document.getElementById('currentPid').textContent='P-'+id;
+  const p=PATIENTS.find(x=>x.id===id);
+  document.getElementById('currentPname').textContent=`${p.age}y · ${p.ex}`;
+  document.getElementById('patientMenu').style.display='none';
+  goTo('cmd');
+}
+
+function buildPatientMenu(){
+  document.getElementById('patientMenu').innerHTML=PATIENTS.map(p=>
+    `<div class="patient-row" onclick="selectPatient(${p.id})" style="padding:6px 8px;margin-bottom:2px"><div class="patient-id" style="background:${p.c}15;color:${p.c};width:28px;height:28px;font-size:10px">${p.id}</div><div class="patient-info"><div style="font-size:10px;font-weight:600">Patient ${p.id}</div><div style="font-size:9px;color:#5A7094">${p.ex} · ${p.age}y</div></div></div>`
+  ).join('');
+}
+
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.patient')&&!e.target.closest('#patientMenu'))
+    document.getElementById('patientMenu').style.display='none';
+});
+
+/* ═══════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════ */
+buildSidebar();
+buildPatientMenu();
+render('cmd');
+</script>
+</body>
+</html>
